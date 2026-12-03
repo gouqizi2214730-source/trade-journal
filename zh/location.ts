@@ -13,6 +13,7 @@ import fs from "node:fs";
 import http from "node:http";
 import https from "node:https";
 import path from "node:path";
+import tls from "node:tls";
 import { eq, inArray, like } from "drizzle-orm";
 import { accounts, dataDir, db, executions, settings, trades } from "@/db";
 import { getSetting, setSetting } from "@/server/settings";
@@ -351,7 +352,7 @@ const fetchJsonViaProxyOrDirect = async (urlStr: string): Promise<{ status: numb
           port: target.port || 443,
           path: target.pathname + target.search,
           method: "GET",
-          socket,
+          createConnection: () => tls.connect({ socket, servername: target.hostname }),
           agent: false,
         },
         (httpsRes) => {
