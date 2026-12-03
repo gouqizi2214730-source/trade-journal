@@ -275,6 +275,18 @@ for (const root of SRC_ROOTS)
 
 // ---------------------------------------------------------------- targeted patches
 const patches = [
+  {
+    file: "apps/web/src/db/bootstrap.ts",
+    find: /retryWhileBusy\(\(\) => sqlite\.pragma\("journal_mode = WAL"\)\);/,
+    replace: (m) =>
+      m +
+      '\n  sqlite.pragma("busy_timeout = 5000");' +
+      '\n  sqlite.pragma("synchronous = NORMAL");' +
+      '\n  sqlite.pragma("cache_size = -32000");' +
+      '\n  sqlite.pragma("temp_store = MEMORY");',
+    optional: true,
+    skipIf: "busy_timeout = 5000",
+  },
   // AI 复盘、点评、问答默认用简体中文回答
   {
     file: "apps/web/src/server/ai.ts",
