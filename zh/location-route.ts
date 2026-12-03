@@ -4,6 +4,7 @@
  *   POST { key }            → 重新计算这一笔
  *   POST { limit?, force? } → 补全还没标注的交易（桌面版同步后自动调用）
  */
+import { db } from "@/db";
 import { bad, handler, ok, requireValue } from "@/server/api";
 import { getTradeByKey } from "@/server/trades-query";
 import { clearContexts, eligible, locatePending, locateTrade, readContext } from "@/server/zh-location";
@@ -17,7 +18,18 @@ export const GET = handler(async (request: Request) => {
 });
 
 export const POST = handler(async (request: Request) => {
-  const body = (await request.json().catch(() => ({}))) as { key?: unknown; limit?: unknown; force?: unknown };
+  const body = (await request.json().catch(() => ({}))) as { action?: unknown; key?: unknown; limit?: unknown; force?: unknown };
+  if (body.action === "shutdown") {
+    try {
+      const client = (db as unknown as { $client?: { pragma?: (s: string) => unknown; close?: () => void } }).$client;
+      client?.pragma?.("wal_checkpoint(TRUNCATE)");
+      client?.close?.();
+    } catch {
+      /* ignore checkpoint error on shutdown */
+    }
+    setTimeout(() => process.exit(0), 60);
+    return ok({ ok: true });
+  }
   if (typeof body.key === "string") {
     const row = getTradeByKey(body.key);
     if (!row) return bad("找不到这笔交易", 404);
