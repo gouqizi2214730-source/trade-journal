@@ -9,8 +9,12 @@
  * 只用入场 K 线之前已经收盘的 K 线计算（当日开盘价除外），不偷看未来。
  * 时间按 UTC 日（北京时间 08:00 换日）划分，与 TradingView 加密货币默认的 VWAP 锚点一致。
  */
+import fs from "node:fs";
+import http from "node:http";
+import https from "node:https";
+import path from "node:path";
 import { eq, inArray, like } from "drizzle-orm";
-import { accounts, db, executions, settings, trades } from "@/db";
+import { accounts, dataDir, db, executions, settings, trades } from "@/db";
 import { getSetting, setSetting } from "@/server/settings";
 
 export const AUTO_TAG = /^(位置|时段)·/;
@@ -286,6 +290,92 @@ export function analyze(
 
 class Unsupported extends Error {}
 const dayCache = new Map<string, Bar[]>();
+let cacheLoaded = false;
+const cachePath = () => path.join(dataDir(), "zh-kline-cache.json");
+
+const loadDayCache = () => {
+  if (cacheLoaded) return;
+  cacheLoaded = true;
+  try {
+    const raw = fs.readFileSync(cachePath(), "utf8");
+    const parsed = JSON.parse(raw) as Record<string, Bar[]>;
+    for (const [k, v] of Object.entries(parsed)) {
+      if (Array.isArray(v)) dayCache.set(k, v);
+    }
+  } catch {
+    /* ignore missing or corrupted cache */
+  }
+};
+
+const saveDayCache = () => {
+  try {
+    const obj: Record<string, Bar[]> = {};
+    for (const [k, v] of dayCache.entries()) obj[k] = v;
+    const p = cachePath();
+    fs.mkdirSync(path.dirname(p), { recursive: true });
+    const tmp = p + ".tmp";
+    fs.writeFileSync(tmp, JSON.stringify(obj));
+    fs.renameSync(tmp, p);
+  } catch {
+    /* ignore cache write failure */
+  }
+};
+
+const fetchJsonViaProxyOrDirect = async (urlStr: string): Promise<{ status: number; body: string }> => {
+  const proxyUrl = process.env.HTTPS_PROXY || process.env.https_proxy || process.env.HTTP_PROXY || process.env.http_proxy;
+  if (!proxyUrl) {
+    const res = await fetch(urlStr, { signal: AbortSignal.timeout(20_000) });
+    return { status: res.status, body: await res.text() };
+  }
+  const target = new URL(urlStr);
+  const proxy = new URL(proxyUrl);
+  const port = Number(proxy.port || (proxy.protocol === "https:" ? 443 : 80));
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("代理请求 Bybit 超时")), 20_000);
+    const req = http.request({
+      host: proxy.hostname,
+      port,
+      method: "CONNECT",
+      path: `${target.hostname}:${target.port || 443}`,
+    });
+    req.on("connect", (res, socket) => {
+      if (res.statusCode !== 200) {
+        clearTimeout(timer);
+        socket.destroy();
+        reject(new Error(`代理 CONNECT 失败: ${res.statusCode}`));
+        return;
+      }
+      const httpsReq = https.request(
+        {
+          hostname: target.hostname,
+          port: target.port || 443,
+          path: target.pathname + target.search,
+          method: "GET",
+          socket,
+          agent: false,
+        },
+        (httpsRes) => {
+          const chunks: Buffer[] = [];
+          httpsRes.on("data", (c) => chunks.push(c));
+          httpsRes.on("end", () => {
+            clearTimeout(timer);
+            resolve({ status: httpsRes.statusCode ?? 0, body: Buffer.concat(chunks).toString("utf8") });
+          });
+        },
+      );
+      httpsReq.on("error", (err) => {
+        clearTimeout(timer);
+        reject(err);
+      });
+      httpsReq.end();
+    });
+    req.on("error", (err) => {
+      clearTimeout(timer);
+      reject(err);
+    });
+    req.end();
+  });
+};
 
 const readKline = async (category: string, symbol: string, start: number, end: number) => {
   const q = new URLSearchParams({
@@ -297,16 +387,21 @@ const readKline = async (category: string, symbol: string, start: number, end: n
     limit: "1000",
   });
   for (let attempt = 0; ; attempt++) {
-    const res = await fetch(`${HOST}/v5/market/kline?${q}`, { signal: AbortSignal.timeout(20_000) });
+    const res = await fetchJsonViaProxyOrDirect(`${HOST}/v5/market/kline?${q}`);
     if (res.status === 429 && attempt < 3) {
       await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
       continue;
     }
-    const json = (await res.json().catch(() => null)) as {
+    let json: {
       retCode?: number;
       retMsg?: string;
       result?: { list?: string[][] };
-    } | null;
+    } | null = null;
+    try {
+      json = JSON.parse(res.body);
+    } catch {
+      json = null;
+    }
     if (!json) throw new Error(`Bybit K 线请求失败（HTTP ${res.status}）`);
     if (json.retCode === 10006 && attempt < 3) {
       await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
@@ -322,6 +417,7 @@ const readKline = async (category: string, symbol: string, start: number, end: n
 };
 
 const dayBars = async (category: string, symbol: string, dayStart: number) => {
+  loadDayCache();
   const now = Date.now();
   const complete = dayStart + DAY + M5 <= now;
   const key = `${category}:${symbol}:${dayStart}`;
@@ -332,7 +428,8 @@ const dayBars = async (category: string, symbol: string, dayStart: number) => {
   );
   if (complete) {
     dayCache.set(key, bars);
-    if (dayCache.size > 600) dayCache.delete(dayCache.keys().next().value!);
+    if (dayCache.size > 800) dayCache.delete(dayCache.keys().next().value!);
+    saveDayCache();
   }
   return bars;
 };
