@@ -3,12 +3,14 @@
 // 启动随安装包附带的 Node.js 运行 Next.js 独立服务（只监听 127.0.0.1 的随机端口），
 // 数据保存在 %APPDATA%\FupanBook\data，再用窗口打开它。
 // 自动更新：electron-updater 从 GitHub Releases（gouqizi2214730-source/trade-journal）检查新版本。
-const { app, BrowserWindow, Menu, Tray, Notification, nativeImage, dialog, shell, ipcMain } = require("electron");
+const { app, BrowserWindow, Menu, Tray, Notification, nativeImage, dialog, shell, ipcMain, session } = require("electron");
 const { spawn, execFile } = require("node:child_process");
 const fs = require("node:fs");
 const http = require("node:http");
 const net = require("node:net");
 const path = require("node:path");
+const zlib = require("node:zlib");
+const { pipeline } = require("node:stream/promises");
 const { autoUpdater } = require("electron-updater");
 
 const APP_NAME = "复盘本";
@@ -72,16 +74,27 @@ const log = (...args) => {
   }
 };
 
-const freePort = () =>
+const tryListenPort = (port) =>
   new Promise((resolve, reject) => {
     const srv = net.createServer();
     srv.unref();
     srv.on("error", reject);
-    srv.listen(0, "127.0.0.1", () => {
-      const { port } = srv.address();
-      srv.close(() => resolve(port));
+    srv.listen(port, "127.0.0.1", () => {
+      const actual = srv.address().port;
+      srv.close(() => resolve(actual));
     });
   });
+
+const freePort = async () => {
+  for (const p of [34781, 34782, 34783, 34784, 34785]) {
+    try {
+      return await tryListenPort(p);
+    } catch {
+      /* port busy, try next */
+    }
+  }
+  return tryListenPort(0);
+};
 
 const waitForServer = (url, timeoutMs = 60000) =>
   new Promise((resolve, reject) => {
@@ -154,21 +167,36 @@ const startServer = async () => {
   fs.mkdirSync(dataDir(), { recursive: true });
   fs.mkdirSync(logDir(), { recursive: true });
   const port = await freePort();
+  let detectedProxy = process.env.HTTPS_PROXY || process.env.HTTP_PROXY || "";
+  if (!detectedProxy) {
+    try {
+      const proxyStr = await session.defaultSession.resolveProxy("https://api.bybit.com");
+      const m = /(?:PROXY|HTTPS)\s+([^;\s]+)/i.exec(proxyStr || "");
+      if (m && m[1]) detectedProxy = m[1].includes("://") ? m[1] : `http://${m[1]}`;
+    } catch {
+      /* ignore proxy detection errors */
+    }
+  }
   const { node, cwd, script } = serverPaths();
   const out = fs.openSync(path.join(logDir(), "server.log"), "a");
-  log("starting server", node, script, "port", port);
+  log("starting server", node, script, "port", port, detectedProxy ? `proxy=${detectedProxy}` : "direct");
+  const childEnv = {
+    ...process.env,
+    NODE_ENV: "production",
+    NEXT_TELEMETRY_DISABLED: "1",
+    PORT: String(port),
+    HOSTNAME: "127.0.0.1",
+    JOURNAL_DATA_DIR: dataDir(),
+  };
+  if (detectedProxy) {
+    childEnv.HTTPS_PROXY = detectedProxy;
+    childEnv.HTTP_PROXY = detectedProxy;
+  }
   server = spawn(node, [script], {
     cwd,
     windowsHide: true,
     stdio: ["ignore", out, out],
-    env: {
-      ...process.env,
-      NODE_ENV: "production",
-      NEXT_TELEMETRY_DISABLED: "1",
-      PORT: String(port),
-      HOSTNAME: "127.0.0.1",
-      JOURNAL_DATA_DIR: dataDir(),
-    },
+    env: childEnv,
   });
   server.on("exit", (code, signal) => {
     log("server exited", code, signal);
@@ -186,7 +214,7 @@ const startServer = async () => {
   return serverUrl;
 };
 
-const stopServer = () => {
+const stopServerSync = () => {
   if (!server) return;
   const pid = server.pid;
   try {
@@ -196,6 +224,27 @@ const stopServer = () => {
     log("stop failed", e);
   }
   server = null;
+};
+
+const stopServer = async () => {
+  if (!server) return;
+  const proc = server;
+  if (serverUrl) {
+    try {
+      await Promise.race([
+        api("POST", "/api/zh-location", { action: "shutdown" }, 2000),
+        new Promise((resolve) => proc.once("exit", resolve)),
+        new Promise((resolve) => setTimeout(resolve, 2500)),
+      ]);
+    } catch {
+      /* fallback to hard kill */
+    }
+  }
+  if (server && server === proc && proc.exitCode === null) {
+    stopServerSync();
+  } else {
+    server = null;
+  }
 };
 
 const loadingPage = `data:text/html;charset=utf-8,${encodeURIComponent(`<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>${APP_NAME}</title>
@@ -409,23 +458,30 @@ const runBackup = async ({ manual = false } = {}) => {
     fs.mkdirSync(dir, { recursive: true });
     const d = new Date();
     const p2 = (n) => String(n).padStart(2, "0");
-    const name = `复盘本备份-${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}-${p2(d.getHours())}${p2(d.getMinutes())}.db`;
-    const dest = path.join(dir, name);
+    const stamp = `${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}-${p2(d.getHours())}${p2(d.getMinutes())}`;
+    const rawDest = path.join(dir, `复盘本备份-${stamp}.db.tmp`);
+    const dest = path.join(dir, `复盘本备份-${stamp}.db.gz`);
     const script = path.join(userDir(), "backup-runner.cjs");
     fs.writeFileSync(script, BACKUP_SCRIPT);
     const { node, cwd } = serverPaths();
     const webDir = path.join(cwd, "apps", "web");
     await new Promise((resolve, reject) => {
-      execFile(node, [script, webDir, src, dest], { windowsHide: true, timeout: 5 * 60 * 1000 }, (err, _out, stderr) =>
+      execFile(node, [script, webDir, src, rawDest], { windowsHide: true, timeout: 5 * 60 * 1000 }, (err, _out, stderr) =>
         err ? reject(new Error(String(stderr || err.message).trim())) : resolve(),
       );
     });
+    await pipeline(fs.createReadStream(rawDest), zlib.createGzip({ level: 6 }), fs.createWriteStream(dest));
+    try {
+      fs.unlinkSync(rawDest);
+    } catch {
+      /* ignore tmp cleanup */
+    }
     saveSettings({ lastBackupAt: new Date().toISOString() });
     log("backup ok", dest);
-    // 只清理本程序生成的备份文件，保留最近 N 份
+    // 只清理本程序生成的备份文件，保留最近 N 份（兼容旧 .db 与新 .db.gz）
     const ours = fs
       .readdirSync(dir)
-      .filter((f) => /^复盘本备份-\d{8}-\d{4}\.db$/.test(f))
+      .filter((f) => /^复盘本备份-\d{8}-\d{4}\.db(\.gz)?$/.test(f))
       .sort()
       .reverse();
     for (const old of ours.slice(Math.max(1, Number(settings.backupKeep) || 30))) {
@@ -504,7 +560,7 @@ const setupUpdater = () => {
     });
     if (response === 0) {
       quitting = true;
-      stopServer();
+      await stopServer();
       setImmediate(() => autoUpdater.quitAndInstall(false, true));
     }
   });
@@ -611,13 +667,18 @@ app.whenReady().then(() => {
   setupUpdater();
 });
 
-app.on("before-quit", () => {
-  quitting = true;
-  stopServer();
+app.on("before-quit", (e) => {
+  if (server && !quitting) {
+    e.preventDefault();
+    quitting = true;
+    stopServer().finally(() => app.quit());
+  } else {
+    quitting = true;
+  }
 });
 // 有托盘时窗口隐藏不退出；没有托盘（创建失败或关闭了该选项）则照常退出
 app.on("window-all-closed", () => {
   if (!tray || !settings.closeToTray || quitting) app.quit();
 });
-process.on("exit", stopServer);
+process.on("exit", stopServerSync);
 ipcMain.handle("app:version", () => app.getVersion());
