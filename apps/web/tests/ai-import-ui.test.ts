@@ -2,9 +2,15 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { TooltipProvider } from "../src/components/ui/tooltip";
+import { TooltipProvider } from "@/components/ui/tooltip";
 const state = vi.hoisted(() => ({ post: vi.fn(), push: vi.fn(), configured: false }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: state.push }) }));
+vi.mock("@/lib/router", () => ({
+  useRouter: () => ({ push: state.push }),
+  usePathname: () => "/",
+  useSearchParams: () => new URLSearchParams(),
+  Link: ({ children, href, to, ...rest }: any) =>
+    createElement("a", { href: href ?? to, ...rest }, children),
+}));
 vi.mock("@/components/filter-bar", () => ({ FilterBar: () => null }));
 vi.mock("@/components/manual-trade-entry", () => ({ ManualTradeEntry: () => null }));
 vi.mock("@/components/import-reconciliation", () => ({ ImportReconciliation: () => null }));
@@ -32,7 +38,7 @@ vi.mock("@/lib/use-api", () => ({
         : { formats: [] },
   }),
 }));
-const { default: ImportPage } = await import("../src/app/import/page");
+const { default: ImportPage } = await import("@/pages/import/page");
 let container: HTMLDivElement;
 let root: Root;
 beforeEach(() => {
@@ -81,7 +87,7 @@ it("defaults off and never sends a chosen file to AI until explicitly previewed 
   );
   await upload();
   expect(state.post).not.toHaveBeenCalled();
-  expect(button("Preview with AI").disabled).toBe(true);
+  expect(button("用 AI 预览").disabled).toBe(true);
 });
 it("shows all extracted rows and requires review before committing the frozen preview", async () => {
   state.configured = true;
@@ -114,20 +120,20 @@ it("shows all extracted rows and requires review before committing the frozen pr
       to: "2026-09-01T10:00:00Z",
     },
   });
-  await act(async () => button("Preview with AI").click());
+  await act(async () => button("用 AI 预览").click());
   expect(state.post.mock.calls[0]![1]).toMatchObject({
     mode: "preview",
     ai: { provider: "openai" },
   });
-  expect(container.textContent).toContain("2 @ 100 · Fees 0");
-  expect(container.textContent).toContain("Source: Row 1");
+  expect(container.textContent).toContain("2 @ 100 · 手续费 0");
+  expect(container.textContent).toContain("来源： Row 1");
   await act(async () => button("Choose test account").click());
-  expect(button("Import").disabled).toBe(true);
+  expect(button("导入").disabled).toBe(true);
   const checkboxes = container.querySelectorAll<HTMLButtonElement>('button[role="checkbox"]');
   await act(async () => checkboxes[checkboxes.length - 1]!.click());
-  expect(button("Import").disabled).toBe(false);
+  expect(button("导入").disabled).toBe(false);
   state.post.mockResolvedValueOnce({ inserted: 1, duplicates: 0 });
-  await act(async () => button("Import").click());
+  await act(async () => button("导入").click());
   expect(state.post.mock.calls[1]![1]).toMatchObject({
     mode: "commit",
     aiPreviewToken: "opaque-token",

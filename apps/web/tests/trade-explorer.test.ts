@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { matchesFilters, type AnnotatedTrade } from "@luxalgo/journal-core";
-import { clockLabel, plotTradePoints, tradeExplorerPoints } from "../src/lib/trade-explorer";
+import { matchesFilters, type AnnotatedTrade } from "@fupanbook/core";
+import { clockLabel, plotTradePoints, tradeExplorerPoints } from "@fupanbook/shared/trade-explorer";
 
 const trade = (patch: Partial<AnnotatedTrade> = {}): AnnotatedTrade => ({
   key: "a|AAPL|long|2026-09-01T00:30:00Z",

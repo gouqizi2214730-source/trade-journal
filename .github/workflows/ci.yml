@@ -10,7 +10,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      # pnpm version comes from the packageManager field in package.json
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v4
         with:
@@ -21,5 +20,7 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: node scripts/check-licenses.mjs
-      - run: pnpm -r --filter "./packages/*" build
       - run: pnpm build
+      - run: pnpm desktop:stage
+      - name: Check desktop JS syntax
+        run: node --check apps/desktop/src/*.js apps/desktop/scripts/stage.mjs

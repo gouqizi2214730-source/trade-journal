@@ -33,6 +33,9 @@ interface OpenCycle {
   exitNotional: number;
   grossPnl: number;
   fees: number;
+  commissionTotal: number;
+  swapTotal: number;
+  positionId?: string;
   executionIds: string[];
   exits: ExitAttribution[];
   executionCount: number;
@@ -115,7 +118,10 @@ const finalizeCycle = (
     avgExit: cycle.exitQuantity > 0 ? cycle.exitNotional / cycle.exitQuantity : undefined,
     grossPnl: cycle.grossPnl,
     fees: cycle.fees,
+    ...(cycle.commissionTotal !== 0 ? { commissionTotal: cycle.commissionTotal } : {}),
+    ...(cycle.swapTotal !== 0 ? { swapTotal: cycle.swapTotal } : {}),
     netPnl,
+    ...(cycle.positionId ? { positionId: cycle.positionId } : {}),
     executionCount: cycle.executionCount,
     executionIds: cycle.executionIds,
     exits: cycle.exits,
@@ -183,6 +189,9 @@ export const buildRoundTrips = (
     for (const execution of group) {
       let signedQty = execution.side === "buy" ? execution.quantity : -execution.quantity;
       let feeRemaining = execution.fee;
+      let commissionRemaining = execution.commission ?? 0;
+      let swapRemaining = execution.swap ?? 0;
+      const execPositionId = execution.positionId ?? execution.importMetadata?.position?.positionId;
       let counted = false;
 
       while (Math.abs(signedQty) > FLAT_EPS) {
@@ -197,10 +206,15 @@ export const buildRoundTrips = (
             exitNotional: 0,
             grossPnl: 0,
             fees: 0,
+            commissionTotal: 0,
+            swapTotal: 0,
+            positionId: execPositionId,
             executionIds: [],
             exits: [],
             executionCount: 0,
           };
+        } else if (!cycle.positionId && execPositionId) {
+          cycle.positionId = execPositionId;
         }
 
         const isEntry =
@@ -223,7 +237,11 @@ export const buildRoundTrips = (
           cycle.entryQuantity += qty;
           cycle.entryNotional += qty * execution.price;
           cycle.fees += feeRemaining;
+          cycle.commissionTotal += commissionRemaining;
+          cycle.swapTotal += swapRemaining;
           feeRemaining = 0;
+          commissionRemaining = 0;
+          swapRemaining = 0;
           signedQty = 0;
         } else {
           const openQty = openQuantityOf(cycle);
@@ -236,11 +254,17 @@ export const buildRoundTrips = (
               ? (exitNotional - matchedNotional) * multiplier
               : (matchedNotional - exitNotional) * multiplier);
 
-          const feeShare =
-            Math.abs(signedQty) > 0 ? feeRemaining * (exitQty / Math.abs(signedQty)) : 0;
+          const ratio = Math.abs(signedQty) > 0 ? exitQty / Math.abs(signedQty) : 0;
+          const feeShare = feeRemaining * ratio;
+          const commissionShare = commissionRemaining * ratio;
+          const swapShare = swapRemaining * ratio;
           cycle.grossPnl += chunkGross;
           cycle.fees += feeShare;
+          cycle.commissionTotal += commissionShare;
+          cycle.swapTotal += swapShare;
           feeRemaining -= feeShare;
+          commissionRemaining -= commissionShare;
+          swapRemaining -= swapShare;
           cycle.exitQuantity += exitQty;
           cycle.exitNotional += exitNotional;
           cycle.exits.push({ executionId: execution.id, grossPnl: chunkGross, quantity: exitQty });
@@ -268,8 +292,10 @@ export const buildRoundTrips = (
       }
 
       // A zero-quantity execution (bad data) still shouldn't leak fees.
-      if (feeRemaining !== 0 && cycle) {
-        cycle.fees += feeRemaining;
+      if (cycle) {
+        if (feeRemaining !== 0) cycle.fees += feeRemaining;
+        if (commissionRemaining !== 0) cycle.commissionTotal += commissionRemaining;
+        if (swapRemaining !== 0) cycle.swapTotal += swapRemaining;
       }
     }
 

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { currencyCodes, currencyName } from "@/lib/currencies";
+import { currencyCodes, currencyName } from "@fupanbook/shared/currencies";
 
 export function CurrencyPicker({
   id,

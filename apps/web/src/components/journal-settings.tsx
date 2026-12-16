@@ -46,17 +46,17 @@ export function TimeZoneSettings() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Timezones</CardTitle>
+        <CardTitle>时区</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         <fieldset disabled={busy || !data} className="space-y-4">
           <div>
             <Label htmlFor="display-timezone" className="mb-1 block text-xs text-muted-foreground">
-              Display timezone (IANA)
+              显示时区（IANA）
             </Label>
             <TimeZonePicker
               id="display-timezone"
-              label="Display timezone"
+              label={"显示时区"}
               value={timeZone}
               onValueChange={(value) => {
                 setTimeZone(value);
@@ -65,7 +65,7 @@ export function TimeZoneSettings() {
               disabled={busy || !data}
             />
             <p className="mt-1 text-xs text-muted-foreground">
-              Trade times, calendars, journal days, and analytics use this timezone.
+              交易时间、日历、日志日期和分析都使用这个时区。
             </p>
             <button
               className="mt-1 text-xs text-muted-foreground underline"
@@ -74,16 +74,16 @@ export function TimeZoneSettings() {
                 setSaved(false);
               }}
             >
-              Use this device's timezone ({Intl.DateTimeFormat().resolvedOptions().timeZone})
+              使用本设备的时区（{Intl.DateTimeFormat().resolvedOptions().timeZone}）
             </button>
           </div>
           <div>
             <Label htmlFor="import-timezone" className="mb-1 block text-xs text-muted-foreground">
-              Default import timezone (IANA)
+              默认导入时区（IANA）
             </Label>
             <TimeZonePicker
               id="import-timezone"
-              label="Default import timezone"
+              label={"默认导入时区"}
               value={importTimeZone}
               onValueChange={(value) => {
                 setImportTimeZone(value);
@@ -92,12 +92,12 @@ export function TimeZoneSettings() {
               disabled={busy || !data}
             />
             <p className="mt-1 text-xs text-muted-foreground">
-              Used for timestamps without an offset in file imports and IBKR broker sync. You can
-              override it for each file. Existing trades are not changed; correcting an IBKR
-              account's timezone requires a separate account for recovery.
+              用于文件导入和 IBKR
+              券商同步中没有时差信息的时间戳，每个文件可单独覆盖。已有交易不会改变；修正 IBKR
+              账户的时区需要用单独的账户来恢复。
             </p>
           </div>
-          <Button onClick={save}>{busy ? "Saving…" : "Save timezones"}</Button>
+          <Button onClick={save}>{busy ? "保存中…" : "保存时区"}</Button>
         </fieldset>
         {(failure || error) && (
           <p role="alert" className="text-sm text-destructive">
@@ -106,7 +106,7 @@ export function TimeZoneSettings() {
         )}
         {saved && (
           <p role="status" className="text-sm text-muted-foreground">
-            Timezones saved.
+            时区已保存。
           </p>
         )}
       </CardContent>
@@ -167,7 +167,7 @@ export function ContractMultiplierSettings() {
   return (
     <Card id="contract-multipliers" className="scroll-mt-20">
       <CardHeader>
-        <CardTitle>Contract multipliers</CardTitle>
+        <CardTitle>合约乘数</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         <fieldset disabled={busy || !data} className="space-y-4">
@@ -176,7 +176,7 @@ export function ContractMultiplierSettings() {
               htmlFor="contract-multiplier-values"
               className="mb-1 block text-xs text-muted-foreground"
             >
-              Futures/options — one per line, SYMBOL=multiplier
+              期货/期权——每行一个，格式为 代码=乘数
             </Label>
             <textarea
               id="contract-multiplier-values"
@@ -189,14 +189,13 @@ export function ContractMultiplierSettings() {
               className="flex min-h-24 w-full rounded-md border border-input bg-transparent px-3 py-2 font-mono text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-50"
             />
             <p className="mt-1 text-xs text-muted-foreground">
-              Use the exact symbol shown on your imported trades, including the contract month when
-              present.
+              请使用导入交易中显示的完整代码，包括合约月份（如果有）。
             </p>
           </div>
           <p className="text-xs text-muted-foreground">
-            Saving multipliers recalculates existing trade P&L from fills and preserves annotations.
+            保存乘数后会根据成交重新计算已有交易的盈亏，标注会保留。
           </p>
-          <Button onClick={save}>{busy ? "Saving…" : "Save multipliers"}</Button>
+          <Button onClick={save}>{busy ? "保存中…" : "保存乘数"}</Button>
         </fieldset>
         {(failure || error) && (
           <p role="alert" className="text-sm text-destructive">
@@ -205,7 +204,7 @@ export function ContractMultiplierSettings() {
         )}
         {saved && (
           <p role="status" className="text-sm text-muted-foreground">
-            Contract multipliers saved.
+            合约乘数已保存。
           </p>
         )}
       </CardContent>

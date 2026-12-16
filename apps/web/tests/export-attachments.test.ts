@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { attachmentExportRecord, EXPORT_ATTACHMENTS_NOTE } from "../src/lib/export-format";
+import { attachmentExportRecord, EXPORT_ATTACHMENTS_NOTE } from "@fupanbook/shared/export-format";
 
 describe("the JSON export stays small enough to build in memory", () => {
   it("lists attachment metadata without embedding the file contents", () => {

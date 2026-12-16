@@ -1,7 +1,7 @@
 import { it, expect } from "vitest";
 import { readFileSync, writeFileSync } from "node:fs";
 import { PDFDocument } from "pdf-lib";
-import { buildReviewPdf } from "../src/lib/export-review";
+import { buildReviewPdf } from "@/lib/export-review";
 const font = readFileSync(new URL("../public/fonts/NotoSans-Regular.ttf", import.meta.url));
 it("exports a paginated PDF with embedded Unicode text using the production builder", async () => {
   const bytes = await buildReviewPdf(

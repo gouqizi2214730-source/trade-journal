@@ -54,8 +54,14 @@ export interface Execution {
   quantity: number;
   /** Per unit, in the account currency. */
   price: number;
-  /** Commission + fees for this fill, absolute value. */
+  /** Commission + fees for this fill, net cost (commission - swap when swap is signed). */
   fee: number;
+  /** Optional commission breakdown (positive = cost paid). */
+  commission?: number;
+  /** Optional overnight swap/financing breakdown (negative = cost paid, positive = earned). */
+  swap?: number;
+  /** Optional native broker position identifier (for hedged FX/CFD accounts). */
+  positionId?: string;
   /** ISO 8601. */
   executedAt: string;
   assetClass?: AssetClass;
@@ -109,8 +115,14 @@ export interface RoundTrip {
   grossPnl: number;
   /** All fees across the cycle's executions. */
   fees: number;
+  /** Optional summed commission cost (positive = paid). */
+  commissionTotal?: number;
+  /** Optional summed swap/financing (negative = paid, positive = earned). */
+  swapTotal?: number;
   /** grossPnl - fees. */
   netPnl: number;
+  /** Optional native broker position identifier. */
+  positionId?: string;
   /** Number of fills in the cycle. */
   executionCount: number;
   executionIds: string[];

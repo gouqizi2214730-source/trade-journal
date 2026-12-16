@@ -1,0 +1,33 @@
+{
+  "name": "@fupanbook/server",
+  "version": "2.0.0",
+  "private": true,
+  "description": "复盘本本地 HTTP 服务（Hono + SQLite/Drizzle + 券商同步引擎 + 行情与入场位置服务）。",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsup",
+    "start": "node dist/index.cjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ai-sdk/anthropic": "^4.0.41",
+    "@ai-sdk/openai": "^4.0.64",
+    "@ai-sdk/openai-compatible": "3.0.46",
+    "@fupanbook/core": "workspace:*",
+    "@fupanbook/importers": "workspace:*",
+    "@fupanbook/shared": "workspace:*",
+    "@hono/node-server": "^1.19.20",
+    "@luxalgo/broker-sdk": "0.6.0",
+    "ai": "^7.0.77",
+    "better-sqlite3": "12.11.1",
+    "drizzle-orm": "^0.45.2",
+    "hono": "^4.13.27",
+    "undici": "^7.30.5"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/node": "^22.15.0"
+  }
+}

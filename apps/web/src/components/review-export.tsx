@@ -47,7 +47,7 @@ export function ReviewExport({
       setPreviewDocument(document);
       setOpen(true);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Export failed.");
+      setError(e instanceof Error ? e.message : "导出失败。");
     } finally {
       setBusy(false);
     }
@@ -63,7 +63,7 @@ export function ReviewExport({
           onClick={() => void run(false)}
         >
           <Download />
-          Export PDF
+          导出 PDF
         </Button>
         <Button
           type="button"
@@ -73,13 +73,11 @@ export function ReviewExport({
           onClick={() => void run(true)}
         >
           <ImageIcon />
-          Export PNG
+          导出 PNG
         </Button>
       </div>
       {concealed && (
-        <p className="text-xs text-muted-foreground">
-          Turn off privacy mode to export financial figures.
-        </p>
+        <p className="text-xs text-muted-foreground">关闭隐私模式后才能导出财务数据。</p>
       )}
       {error && (
         <p role="alert" className="text-xs text-destructive">
@@ -89,21 +87,19 @@ export function ReviewExport({
       <Dialog open={open && !concealed} onOpenChange={setOpen}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
           <DialogHeader>
-            <DialogTitle>Review export</DialogTitle>
+            <DialogTitle>复盘导出</DialogTitle>
           </DialogHeader>
           {files.map((f, i) => (
             <div key={f.url} className="space-y-3">
               <Button asChild size="sm">
                 <a href={f.url} download={f.filename}>
-                  Download {f.type === "application/pdf" ? "PDF" : "PNG"}
+                  下载 {f.type === "application/pdf" ? "PDF" : "PNG"}
                   {files.length > 1 ? ` · ${i + 1}/${files.length}` : ""}
                 </a>
               </Button>
               {f.type === "application/pdf" ? (
                 <div className="rounded border bg-white p-6 text-slate-800">
-                  <p className="mb-4 text-xs text-slate-500">
-                    Review text · download the PDF for the paginated document.
-                  </p>
+                  <p className="mb-4 text-xs text-slate-500">复盘文本 · 下载 PDF 查看分页文档。</p>
                   <h3 className="mb-2 text-xl font-semibold">{previewDocument?.title}</h3>
                   <p className="mb-6 text-xs text-slate-500">{previewDocument?.subtitle}</p>
                   <div className="whitespace-pre-wrap break-words text-sm leading-relaxed">
@@ -111,7 +107,7 @@ export function ReviewExport({
                   </div>
                 </div>
               ) : (
-                <img src={f.url} alt="Exported journal review" className="w-full rounded border" />
+                <img src={f.url} alt={"导出的日志复盘"} className="w-full rounded border" />
               )}
             </div>
           ))}

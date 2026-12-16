@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aiFeedback } from "../src/lib/ai-feedback";
+import { aiFeedback } from "@fupanbook/shared/ai-feedback";
 
 describe("AI feedback", () => {
   it("explains empty or invalid scopes without suggesting an AI connection problem", () => {

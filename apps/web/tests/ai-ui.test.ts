@@ -2,14 +2,20 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { computeMetrics, type AnalysisFilters } from "@luxalgo/journal-core";
-import { TooltipProvider } from "../src/components/ui/tooltip";
+import { computeMetrics, type AnalysisFilters } from "@fupanbook/core";
+import { TooltipProvider } from "@/components/ui/tooltip";
 
 const state = vi.hoisted(() => ({
+  date: "2026-09-15",
   filters: { accounts: "a" } as AnalysisFilters,
   timeZone: "UTC",
   save: vi.fn(),
   post: vi.fn(),
+}));
+vi.mock("@/lib/router", () => ({
+  useParams: () => ({ date: state.date }),
+  Link: ({ children, href, to, ...rest }: any) =>
+    createElement("a", { href: href ?? to, ...rest }, children),
 }));
 vi.mock("@/components/filter-bar", () => ({
   FilterBar: () => null,
@@ -47,8 +53,8 @@ vi.mock("@/components/privacy", () => ({ MonetaryValue: () => null }));
 vi.mock("@/components/voice-note", () => ({ VoiceNote: () => null }));
 vi.mock("@/components/attachments", () => ({ Attachments: () => null }));
 vi.mock("@/components/review-export", () => ({ ReviewExport: () => null }));
-const { AskJournal } = await import("../src/components/ask-journal");
-const { default: JournalDayPage } = await import("../src/app/journal/[date]/page");
+const { AskJournal } = await import("@/components/ask-journal");
+const { default: JournalDayPage } = await import("@/pages/journal/[date]/page");
 
 let container: HTMLDivElement;
 let root: Root;
@@ -84,7 +90,7 @@ const click = (text: string) =>
     expect(button, text).toBeTruthy();
     button!.click();
   });
-const suggestion = "What's my most expensive mistake?";
+const suggestion = "我最贵的错误是什么？";
 const reply = (answer: string) => ({
   answer,
   scope: { label: "Account A · UTC", timeZone: "UTC" },
@@ -131,7 +137,7 @@ it.each(["accounts", "symbol", "timezone"])(
     await click(suggestion);
     await act(async () => old.resolve(reply("OLD RESULT")));
     expect(container.textContent).not.toContain("OLD RESULT");
-    expect(container.textContent).toContain("Thinking");
+    expect(container.textContent).toContain("思考中…");
     await act(async () => current.resolve(reply("CURRENT RESULT")));
     expect(container.textContent).toContain("CURRENT RESULT");
   },
@@ -151,7 +157,7 @@ it("ignores old errors and allows retry after a current failure", async () => {
   expect(container.querySelector("[data-ai-notice]")).toBeNull();
   await click(suggestion);
   expect(container.textContent).toContain("Couldn’t complete the AI request");
-  await click("Try again");
+  await click("重试");
   expect(container.textContent).toContain("Retry answer");
 });
 
@@ -166,9 +172,10 @@ it("prevents duplicate submissions before a rerender", async () => {
   expect(state.post).toHaveBeenCalledTimes(1);
 });
 
-const dateParams = Promise.resolve({ date: "2026-09-15" });
-const renderDay = (params = dateParams) =>
-  act(async () => root.render(createElement(JournalDayPage, { params })));
+const renderDay = (date = "2026-09-15") => {
+  state.date = date;
+  return act(async () => root.render(createElement(JournalDayPage)));
+};
 const recapReply = {
   recap: "Generated recap",
   scope: { label: "2026-09-15 · Account A · UTC", timeZone: "UTC" },
@@ -178,7 +185,7 @@ it("appends a labeled recap to edits made while generation is pending", async ()
   const pending = deferred();
   state.post.mockReturnValue(pending.promise);
   await renderDay();
-  await click("AI recap");
+  await click("AI 回顾");
   expect(state.post).toHaveBeenCalledWith("/api/ai/recap", {
     date: "2026-09-15",
     filters: { accounts: "a" },
@@ -203,13 +210,13 @@ it.each(["account", "date", "unmount"])(
     const pending = deferred();
     state.post.mockReturnValue(pending.promise);
     await renderDay();
-    await click("AI recap");
+    await click("AI 回顾");
     if (change === "account") {
       state.filters = { accounts: "b" };
       await renderDay();
       state.filters = { accounts: "a" };
       await renderDay();
-    } else if (change === "date") await renderDay(Promise.resolve({ date: "2026-09-16" }));
+    } else if (change === "date") await renderDay("2026-09-16");
     else await act(async () => root.render(null));
     await act(async () => pending.resolve(recapReply));
     expect(state.save).not.toHaveBeenCalled();

@@ -2,10 +2,16 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import TradesPage from "../src/app/trades/page";
+import TradesPage from "@/pages/trades/page";
 
 const state = vi.hoisted(() => ({ trades: [] as Record<string, unknown>[] }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock("@/lib/router", () => ({
+  useRouter: () => ({ push: vi.fn() }),
+  usePathname: () => "/",
+  useSearchParams: () => new URLSearchParams(),
+  Link: ({ children, href, to, ...rest }: any) =>
+    createElement("a", { href: href ?? to, ...rest }, children),
+}));
 vi.mock("@/components/filter-bar", () => ({
   FilterBar: () => null,
   useFilters: () => ({ query: "" }),
@@ -48,7 +54,7 @@ const render = async (overrides: Record<string, unknown>[]) => {
 };
 const roiValues = () => {
   const headers = [...container.querySelectorAll("thead th")];
-  const index = headers.findIndex((header) => header.textContent === "Net ROI");
+  const index = headers.findIndex((header) => header.textContent === "净回报率");
   return [...container.querySelectorAll("tbody tr")].map((row) => row.children[index]!.textContent);
 };
 
@@ -79,7 +85,7 @@ it("sorts numerical returns in both directions with unavailable returns last", a
     { avgEntry: 0 },
   ]);
   const sort = [...container.querySelectorAll<HTMLButtonElement>("thead button")].find(
-    (button) => button.textContent === "Net ROI",
+    (button) => button.textContent === "净回报率",
   )!;
   await act(async () => sort.click());
   expect(roiValues()).toEqual(["10.00%", "0.00%", "-10.00%", "–", "–"]);

@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, type ReactNode } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname } from "@/lib/router";
 
 /** Reveal committed pages without delaying navigation or freezing the old screen. */
 export function PageTransition({ children }: { children: ReactNode }) {

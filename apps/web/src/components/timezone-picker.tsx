@@ -3,7 +3,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import * as Popover from "@radix-ui/react-popover";
 import { Check, ChevronsUpDown, Search } from "lucide-react";
-import { timeZoneLabel, timeZoneOptions } from "@/lib/timezone-options";
+import { timeZoneLabel, timeZoneOptions } from "@fupanbook/shared/timezone-options";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -64,13 +64,13 @@ export function TimeZonePicker({
           aria-label={`${label}: ${value || "Choose a timezone"}`}
           aria-describedby={describedBy}
         >
-          <span className="truncate">{value ? timeZoneLabel(value) : "Choose a timezone"}</span>
+          <span className="truncate">{value ? timeZoneLabel(value) : "选择时区"}</span>
           <ChevronsUpDown className="shrink-0 text-muted-foreground" aria-hidden="true" />
         </Button>
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content
-          aria-label={`${label} options`}
+          aria-label={`${label} 个选项`}
           sideOffset={6}
           collisionPadding={12}
           className="journal-popup journal-menu-surface z-50 flex max-h-[min(24rem,var(--radix-popover-content-available-height))] w-[var(--radix-popover-trigger-width)] max-w-[calc(100vw-24px)] flex-col overflow-hidden rounded-xl border bg-popover p-1.5 text-popover-foreground"
@@ -87,12 +87,12 @@ export function TimeZonePicker({
             <Input
               ref={input}
               role="combobox"
-              aria-label="Search timezones"
+              aria-label={"搜索时区"}
               aria-expanded={open}
               aria-autocomplete="list"
               aria-controls={listId}
               aria-activedescendant={activeId}
-              placeholder="Search city or timezone…"
+              placeholder={"搜索城市或时区…"}
               className="pl-8"
               value={query}
               autoComplete="off"
@@ -122,7 +122,7 @@ export function TimeZonePicker({
           <div
             id={listId}
             role="listbox"
-            aria-label="Timezones"
+            aria-label={"时区"}
             className="mt-1 min-h-0 overflow-y-auto overscroll-contain"
           >
             {options.map((zone, index) => (
@@ -149,8 +149,8 @@ export function TimeZonePicker({
           </div>
           <p role="status" className="shrink-0 px-2 pb-1 pt-2 text-xs text-muted-foreground">
             {options.length
-              ? `${options.length} timezone${options.length === 1 ? "" : "s"}`
-              : "No matching timezone. Try a city or a full timezone name."}
+              ? `${options.length} 个时区${options.length === 1 ? "" : "s"}`
+              : "没有匹配的时区。试试城市名或完整的时区名称，例如 Asia/Shanghai。"}
           </p>
         </Popover.Content>
       </Popover.Portal>

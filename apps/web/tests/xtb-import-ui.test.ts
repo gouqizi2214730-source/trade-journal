@@ -2,9 +2,15 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { TooltipProvider } from "../src/components/ui/tooltip";
+import { TooltipProvider } from "@/components/ui/tooltip";
 const state = vi.hoisted(() => ({ post: vi.fn(), push: vi.fn() }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: state.push }) }));
+vi.mock("@/lib/router", () => ({
+  useRouter: () => ({ push: state.push }),
+  usePathname: () => "/",
+  useSearchParams: () => new URLSearchParams(),
+  Link: ({ children, href, to, ...rest }: any) =>
+    createElement("a", { href: href ?? to, ...rest }, children),
+}));
 vi.mock("@/components/filter-bar", () => ({ FilterBar: () => null }));
 vi.mock("@/components/manual-trade-entry", () => ({ ManualTradeEntry: () => null }));
 vi.mock("@/components/import-reconciliation", () => ({ ImportReconciliation: () => null }));
@@ -32,7 +38,7 @@ vi.mock("@/lib/use-api", () => ({
         : { formats: [] },
   }),
 }));
-const { default: ImportPage } = await import("../src/app/import/page");
+const { default: ImportPage } = await import("@/pages/import/page");
 let container: HTMLDivElement;
 let root: Root;
 beforeEach(() => {
@@ -85,7 +91,7 @@ it("sends an XTB workbook to the server as base64 for both preview and commit", 
   });
   await act(async () => button("Choose test account").click());
   state.post.mockResolvedValueOnce({ inserted: 2, duplicates: 0 });
-  await act(async () => button("Import").click());
+  await act(async () => button("导入").click());
   expect(state.post.mock.calls[1]![1]).toMatchObject({
     mode: "commit",
     encoding: "xlsx",
@@ -100,11 +106,11 @@ it("keeps workbooks away from AI parsing and oversized uploads off the network",
     (container.querySelector("#ai-import-enabled") as HTMLButtonElement).click(),
   );
   await upload();
-  expect(container.textContent).toContain("Turn off AI parsing for an XTB Excel report");
+  expect(container.textContent).toContain("导入 XTB Excel 报告时请关闭 AI 解析");
   await act(async () =>
     (container.querySelector("#ai-import-enabled") as HTMLButtonElement).click(),
   );
   await upload(5 * 1024 * 1024 + 1);
-  expect(container.textContent).toContain("Excel uploads must be a .xlsx file of 5 MB or less.");
+  expect(container.textContent).toContain("Excel 文件必须是 5 MB 以内的 .xlsx。");
   expect(state.post).not.toHaveBeenCalled();
 });

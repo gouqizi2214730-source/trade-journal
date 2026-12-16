@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  advanceCardSwing,
-  cardSwingGeometry,
-  STILL_CARD,
-  type CardSwing,
-} from "../src/lib/card-swing";
+import { advanceCardSwing, cardSwingGeometry, STILL_CARD, type CardSwing } from "@/lib/card-swing";
 
 const geometry = cardSwingGeometry(200, 150, { x: 16, y: 24 });
 function travel(state: CardSwing, vx: number, vy: number, seconds: number, hz = 120) {

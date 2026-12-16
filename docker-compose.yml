@@ -1,14 +1,16 @@
 services:
-  journal:
+  fupanbook:
     build: .
     ports:
-      - "3000:3000"
+      - "34781:34781"
     volumes:
       - ./data:/data
     environment:
-      # Optional: require a password (recommended when exposed beyond localhost)
-      # JOURNAL_PASSWORD: change-me
-      # Optional: stable encryption secret for broker credentials at rest
-      # JOURNAL_SECRET: change-me-too
-      JOURNAL_DATA_DIR: /data
+      # 可选：公网或局域网暴露时建议启用访问密码
+      # FUPANBOOK_PASSWORD: change-me
+      # 可选：券商凭据静态加密密钥（默认自动在数据目录生成随机密钥文件）
+      # FUPANBOOK_SECRET: change-me-too
+      FUPANBOOK_DATA_DIR: /data
+      # 可选：访问境外券商 API 时配置代理
+      # HTTPS_PROXY: http://host.docker.internal:7890
     restart: unless-stopped

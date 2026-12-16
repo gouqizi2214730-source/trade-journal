@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createPropDemo } from "../src/lib/prop-demo";
-import { cashMovements, cashSummary, payoutProgress } from "../src/lib/prop-firms";
+import { createPropDemo } from "@fupanbook/shared/prop-demo";
+import { cashMovements, cashSummary, payoutProgress } from "@fupanbook/shared/prop-firms";
 
 describe("isolated prop demo preview", () => {
   it("produces deterministic, independent fictional data with useful cash and payout scenarios", () => {

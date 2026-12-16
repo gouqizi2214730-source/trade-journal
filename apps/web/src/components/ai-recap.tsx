@@ -1,7 +1,7 @@
 "use client";
 
 import { Sparkles } from "lucide-react";
-import type { AnalysisFilters } from "@luxalgo/journal-core";
+import type { AnalysisFilters } from "@fupanbook/core";
 import { Button } from "./ui/button";
 import { AiNotice } from "./ai-notice";
 import { postJson } from "@/lib/use-api";
@@ -37,7 +37,7 @@ export function AiRecap({
         disabled={busy || disabled}
       >
         <Sparkles />
-        {busy ? "Writing…" : "AI recap"}
+        {busy ? "撰写中…" : "AI 回顾"}
       </Button>
       {error && <AiNotice error={error} onRetry={() => void generate()} onDismiss={dismiss} />}
     </div>

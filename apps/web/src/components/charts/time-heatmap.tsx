@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useEffect, useRef, useState } from "react";
-import dynamic from "next/dynamic";
+import { lazyComponent as dynamic } from "@/lib/router";
 import type { EChartsOption } from "echarts";
 import { fmtMoney, fmtNumber } from "@/lib/utils";
 import { usePrivacy } from "../privacy";
@@ -94,7 +94,7 @@ export function TimeHeatmap({
         {
           type: "value",
           gridIndex: 0,
-          name: privateMode ? "Net P&L (hidden)" : `Net P&L (${currency})`,
+          name: privateMode ? "净盈亏（已隐藏）" : `净盈亏（${currency}）`,
           nameTextStyle: { color: t.inkMuted, fontSize: 11 },
           splitLine: { lineStyle: { color: t.gridline } },
           axisLabel: {
@@ -106,7 +106,7 @@ export function TimeHeatmap({
         {
           type: "value",
           gridIndex: 1,
-          name: "Trades",
+          name: "交易",
           nameTextStyle: { color: t.inkMuted, fontSize: 11 },
           splitLine: { show: false },
           axisLabel: { color: t.inkMuted, fontSize: 11 },
@@ -115,7 +115,7 @@ export function TimeHeatmap({
       series: [
         {
           type: "bar",
-          name: "Net P&L",
+          name: "净盈亏",
           tooltip: {
             valueFormatter: (value) => (privateMode ? "Hidden" : fmtMoney(Number(value), currency)),
           },
@@ -132,7 +132,7 @@ export function TimeHeatmap({
         },
         {
           type: "line",
-          name: "Trades",
+          name: "交易",
           tooltip: { valueFormatter: (value) => fmtNumber(Number(value), 0) },
           xAxisIndex: 1,
           yAxisIndex: 1,

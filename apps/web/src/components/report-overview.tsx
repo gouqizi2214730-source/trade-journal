@@ -1,6 +1,6 @@
 "use client";
 
-import type { AnalysisFilters, BucketStats } from "@luxalgo/journal-core";
+import type { AnalysisFilters, BucketStats } from "@fupanbook/core";
 import { TimeHeatmap } from "./charts/time-heatmap";
 import { ReviewExport } from "./review-export";
 import { MonetaryValue } from "./privacy";
@@ -9,7 +9,7 @@ import { Skeleton } from "./ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./ui/table";
 import { useApi } from "@/lib/use-api";
 import { fmtMoney, fmtPercent, pnlClass } from "@/lib/utils";
-import { describeFilters } from "@/lib/filter-description";
+import { describeFilters } from "@fupanbook/shared/filter-description";
 
 interface OverviewData {
   buckets: Record<
@@ -24,13 +24,13 @@ interface OverviewData {
 
 // Keep the original overview's aggregations and ordering alongside the advanced reports.
 const SECTIONS = [
-  { key: "symbol", title: "By symbol" },
-  { key: "direction", title: "Long vs short" },
-  { key: "weekday", title: "By weekday" },
-  { key: "duration", title: "By holding time" },
-  { key: "tag", title: "By tag" },
-  { key: "mistake", title: "By mistake" },
-  { key: "playbook", title: "By playbook" },
+  { key: "symbol", title: "按代码" },
+  { key: "direction", title: "做多 vs 做空" },
+  { key: "weekday", title: "按星期" },
+  { key: "duration", title: "按持仓时长" },
+  { key: "tag", title: "按标签" },
+  { key: "mistake", title: "按错误" },
+  { key: "playbook", title: "按策略" },
 ] as const;
 
 export function ReportOverview({ query, filters }: { query: string; filters: AnalysisFilters }) {
@@ -45,8 +45,8 @@ export function ReportOverview({ query, filters }: { query: string; filters: Ana
   if (data.currencies.length > 1)
     return (
       <p className="rounded-lg border p-4 text-sm">
-        These accounts use different currencies ({data.currencies.join(", ")}). Select accounts with
-        the same currency in Filters to compare monetary results.
+        这些账户使用不同币种（{data.currencies.join(", ")}
+        ）。请在筛选中只选同一币种的账户来比较金额结果。
       </p>
     );
   const currency = data.currencies[0] ?? "USD";
@@ -56,12 +56,12 @@ export function ReportOverview({ query, filters }: { query: string; filters: Ana
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs text-muted-foreground">
-          Trading overview · {data.timeZone} · {currency}
+          交易概览 · {data.timeZone} · {currency}
         </p>
         <ReviewExport
           containsFinancialData
           document={{
-            title: "Trading overview",
+            title: "交易概览",
             subtitle: `${data.timeZone} · ${currency}`,
             lines: [
               `Filters: ${describeFilters(filters, data.accounts, data.playbooks)}`,
@@ -85,7 +85,7 @@ export function ReportOverview({ query, filters }: { query: string; filters: Ana
       <div className="grid gap-3 lg:grid-cols-2">
         <Card className="lg:col-span-2">
           <CardHeader>
-            <CardTitle>Trade time performance</CardTitle>
+            <CardTitle>按时段的交易表现</CardTitle>
           </CardHeader>
           <CardContent>
             <TimeHeatmap hours={data.buckets.hour} currency={currency} />
@@ -100,17 +100,17 @@ export function ReportOverview({ query, filters }: { query: string; filters: Ana
               {data.buckets[section.key].length === 0 ? (
                 <p className="py-8 text-center text-sm text-muted-foreground">
                   {section.key === "tag" || section.key === "mistake" || section.key === "playbook"
-                    ? "Annotate trades to unlock this breakdown."
-                    : "No data yet."}
+                    ? "给交易添加标注后即可查看此分析。"
+                    : "暂无数据。"}
                 </p>
               ) : (
                 <Table>
                   <TableHeader>
                     <TableRow>
                       <TableHead>{section.title.replace("By ", "")}</TableHead>
-                      <TableHead className="text-right">Trades</TableHead>
-                      <TableHead className="text-right">Win %</TableHead>
-                      <TableHead className="text-right">Net P&L</TableHead>
+                      <TableHead className="text-right">交易</TableHead>
+                      <TableHead className="text-right">胜率 %</TableHead>
+                      <TableHead className="text-right">净盈亏</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -138,10 +138,8 @@ export function ReportOverview({ query, filters }: { query: string; filters: Ana
         ))}
       </div>
       <p className="text-xs leading-relaxed text-muted-foreground">
-        Weekday and hour use trade opening times. Overview trade counts include open positions; win
-        rates use closed trades. Holding time requires a closed trade. Tags and mistakes can
-        overlap. By symbol shows the top 20 by net P&L; Breakdowns includes every symbol and
-        additional metrics for closed trades.
+        星期和小时按开仓时间计算。概览中的交易笔数包含持仓中交易；胜率只用已平仓交易。持仓时长需要已平仓交易。标签和错误可能重叠。「按代码」显示净盈亏前
+        20 名；「分析明细」包含所有代码和已平仓交易的更多指标。
       </p>
     </div>
   );

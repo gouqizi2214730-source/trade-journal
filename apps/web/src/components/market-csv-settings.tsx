@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
-import { MAX_CSV_BYTES, type MarketCsvDataset } from "@/lib/market-csv";
-import { RESOLUTIONS, type MarketBar, type Resolution } from "@/lib/market-data";
+import { MAX_CSV_BYTES, type MarketCsvDataset } from "@fupanbook/shared/market-csv";
+import { RESOLUTIONS, type MarketBar, type Resolution } from "@fupanbook/shared/market-data";
 import { postJson, useApi } from "@/lib/use-api";
 import { decodeImportFile } from "@/lib/decode-import";
 import { Button } from "./ui/button";
@@ -54,33 +54,32 @@ export function MarketCsvSettings({ onChange }: { onChange: () => void }) {
         setPreview(null);
         setMessage(
           action === "import"
-            ? "Market candles imported. Choose Market data CSV on a trade or in Reports."
-            : "Dataset and its saved estimates removed.",
+            ? "K 线已导入。在交易详情或报告中选择「行情数据 CSV」即可使用。"
+            : "数据集及其保存的估算已删除。",
         );
         refresh();
         onChange();
       }
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "CSV request failed.");
+      setError(cause instanceof Error ? cause.message : "CSV 请求失败。");
     } finally {
       setBusy(false);
     }
   };
   return (
     <div className="space-y-3 rounded-lg border p-3" id="market-csv">
-      <h3 className="text-sm font-medium">Market data CSV</h3>
+      <h3 className="text-sm font-medium">行情数据 CSV</h3>
       <p className="text-xs text-muted-foreground">
-        Upload one instrument and candle resolution per file, up to 5 MB / 50,000 rows. Required
-        columns: time, open, high, low, close. Volume is optional. Time is the bar open: ISO-8601
-        with timezone, Unix seconds or milliseconds. Daily bars must start at 00:00 UTC. These are
-        market candles, separate from trade execution imports.
+        每个文件上传一个品种、一种 K 线周期，最大 5 MB / 50,000
+        行。必需列：time、open、high、low、close，volume 可选。time 为 K 线开盘时间：带时区的
+        ISO-8601、Unix 秒或毫秒。日线必须从 UTC 00:00 开始。这些是行情 K 线，与交易成交导入无关。
       </p>
       <a className="text-xs underline" href="/market-data-template.csv" download>
-        Download generic CSV header template
+        下载通用 CSV 表头模板
       </a>
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1">
-          <Label htmlFor="candle-file">Candle CSV</Label>
+          <Label htmlFor="candle-file">K 线 CSV</Label>
           <Input
             id="candle-file"
             type="file"
@@ -92,7 +91,7 @@ export function MarketCsvSettings({ onChange }: { onChange: () => void }) {
               setFile(null);
               if (!selected) return;
               if (selected.size > MAX_CSV_BYTES) {
-                setError("Use a CSV smaller than 5 MB.");
+                setError("请使用小于 5 MB 的 CSV 文件。");
                 return;
               }
               setBusy(true);
@@ -102,7 +101,7 @@ export function MarketCsvSettings({ onChange }: { onChange: () => void }) {
                   content: decodeImportFile(await selected.arrayBuffer()),
                 });
               } catch {
-                setError("Could not read this file.");
+                setError("无法读取这个文件。");
               } finally {
                 setBusy(false);
               }
@@ -110,12 +109,12 @@ export function MarketCsvSettings({ onChange }: { onChange: () => void }) {
           />
         </div>
         <div className="space-y-1">
-          <Label htmlFor="candle-symbol">Instrument symbol</Label>
+          <Label htmlFor="candle-symbol">品种代码</Label>
           <Input
             id="candle-symbol"
             value={symbol}
             disabled={busy}
-            placeholder="Exact symbol used in your file"
+            placeholder={"文件中使用的准确代码"}
             onChange={(event) => {
               change();
               setSymbol(event.target.value.trim());
@@ -123,7 +122,7 @@ export function MarketCsvSettings({ onChange }: { onChange: () => void }) {
           />
         </div>
         <div className="space-y-1">
-          <Label htmlFor="candle-resolution">Candle resolution</Label>
+          <Label htmlFor="candle-resolution">K 线周期</Label>
           <OptionSelect
             id="candle-resolution"
             value={resolution}
@@ -134,7 +133,7 @@ export function MarketCsvSettings({ onChange }: { onChange: () => void }) {
             }}
           >
             <option value="" disabled>
-              Choose the file’s resolution
+              选择文件的 K 线周期
             </option>
             {Object.keys(RESOLUTIONS).map((value) => (
               <option key={value} value={value}>
@@ -144,7 +143,7 @@ export function MarketCsvSettings({ onChange }: { onChange: () => void }) {
           </OptionSelect>
         </div>
         <div className="space-y-1">
-          <Label htmlFor="candle-currency">Quote currency</Label>
+          <Label htmlFor="candle-currency">计价货币</Label>
           <Input
             id="candle-currency"
             value={currency}
@@ -157,7 +156,7 @@ export function MarketCsvSettings({ onChange }: { onChange: () => void }) {
           />
         </div>
         <div className="space-y-1">
-          <Label htmlFor="candle-basis">Price basis</Label>
+          <Label htmlFor="candle-basis">价格类型</Label>
           <OptionSelect
             id="candle-basis"
             value={priceBasis}
@@ -168,14 +167,14 @@ export function MarketCsvSettings({ onChange }: { onChange: () => void }) {
             }}
           >
             <option value="" disabled>
-              Choose the file’s price basis
+              选择文件的价格类型
             </option>
-            <option value="raw">Unadjusted / raw</option>
-            <option value="split">Split adjusted</option>
-            <option value="adjusted">Other adjusted</option>
-            <option value="midpoint">Midpoint</option>
-            <option value="bid">Bid</option>
-            <option value="ask">Ask</option>
+            <option value="raw">未复权 / 原始价格</option>
+            <option value="split">拆股复权</option>
+            <option value="adjusted">其他复权</option>
+            <option value="midpoint">中间价</option>
+            <option value="bid">买价</option>
+            <option value="ask">提问</option>
           </OptionSelect>
         </div>
       </div>
@@ -184,16 +183,16 @@ export function MarketCsvSettings({ onChange }: { onChange: () => void }) {
         disabled={busy || !file || !symbol || !currency || !resolution || !priceBasis}
         onClick={() => void act("preview")}
       >
-        Validate & preview candles
+        校验并预览 K 线
       </Button>
       {preview && (
         <div className="space-y-2 rounded-lg border p-3">
           <p className="text-xs">
-            {preview.count.toLocaleString()} candles · {preview.from} to {preview.to}
+            {preview.count.toLocaleString()} 根 K 线 · {preview.from} 至 {preview.to}
           </p>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <caption className="text-left">First candles (UTC)</caption>
+              <caption className="text-left">前几根 K 线（UTC）</caption>
               <thead>
                 <tr>
                   {["Time", "Open", "High", "Low", "Close"].map((label) => (
@@ -218,7 +217,7 @@ export function MarketCsvSettings({ onChange }: { onChange: () => void }) {
             </table>
           </div>
           <Button disabled={busy} onClick={() => void act("import")}>
-            Import market candles
+            导入行情 K 线
           </Button>
         </div>
       )}
@@ -242,7 +241,7 @@ export function MarketCsvSettings({ onChange }: { onChange: () => void }) {
               {dataset.name} · {dataset.symbol} · {dataset.resolution}
             </p>
             <p className="text-muted-foreground">
-              {dataset.count.toLocaleString()} candles · {dataset.currency} · {dataset.priceBasis} ·{" "}
+              {dataset.count.toLocaleString()} 根 K 线 · {dataset.currency} · {dataset.priceBasis} ·{" "}
               {dataset.from.slice(0, 10)} – {dataset.to.slice(0, 10)}
             </p>
           </div>
@@ -252,7 +251,7 @@ export function MarketCsvSettings({ onChange }: { onChange: () => void }) {
             disabled={busy}
             onClick={() => void act("remove", dataset.id)}
           >
-            Remove dataset
+            删除数据集
           </Button>
         </div>
       ))}

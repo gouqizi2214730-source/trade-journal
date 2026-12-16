@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { matchesFilters, type AnnotatedTrade } from "@luxalgo/journal-core";
-import { performanceTrends } from "../src/lib/performance-trends";
+import { matchesFilters, type AnnotatedTrade } from "@fupanbook/core";
+import { performanceTrends } from "@fupanbook/shared/performance-trends";
 
 const trade = (
   index: number,

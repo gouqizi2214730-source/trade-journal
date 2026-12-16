@@ -11,17 +11,17 @@ import {
   ResponsiveContainer,
   Tooltip,
 } from "recharts";
-import type { EdgeScoreComponents } from "@luxalgo/journal-core";
+import type { EdgeScoreComponents } from "@fupanbook/core";
 import { tooltipStyle, useVizTokens } from "./tokens";
 import { ChartFrame } from "./chart-frame";
 
 const LABELS: Record<keyof EdgeScoreComponents, string> = {
-  winRate: "Win %",
-  profitFactor: "Profit factor",
-  avgWinLoss: "Avg win/loss",
-  drawdown: "Drawdown",
-  recovery: "Recovery",
-  consistency: "Consistency",
+  winRate: "胜率 %",
+  profitFactor: "盈利因子",
+  avgWinLoss: "平均盈亏比",
+  drawdown: "回撤",
+  recovery: "恢复",
+  consistency: "稳定性",
 };
 
 /** The open Edge Score, drawn from its six 0-100 components. */

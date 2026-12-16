@@ -1,8 +1,9 @@
 "use client";
 import { HoverHint } from "./ui/tooltip";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Paperclip, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ATTACHMENTS_CHANGED } from "@/lib/note-paste";
 import { postJson, useApi } from "@/lib/use-api";
 export function Attachments({
   type,
@@ -14,6 +15,10 @@ export function Attachments({
   const { data, error, refresh } = useApi<{
     attachments: { id: string; name: string; mime: string; size: number }[];
   }>(`/api/attachments?type=${type}&id=${encodeURIComponent(id)}`);
+  useEffect(() => {
+    window.addEventListener(ATTACHMENTS_CHANGED, refresh);
+    return () => window.removeEventListener(ATTACHMENTS_CHANGED, refresh);
+  }, [refresh]);
   const [busy, setBusy] = useState(false),
     [failure, setFailure] = useState("");
   const input = useRef<HTMLInputElement>(null);
@@ -28,13 +33,13 @@ export function Attachments({
           onClick={() => input.current?.click()}
         >
           <Paperclip />
-          {busy ? "Uploading…" : "Add attachment"}
+          {busy ? "上传中…" : "添加附件"}
         </Button>
-        <span className="text-xs text-muted-foreground">Images or PDF · up to 8 MB each</span>
+        <span className="text-xs text-muted-foreground">图片或 PDF · 每个最大 8 MB</span>
       </div>
       <input
         ref={input}
-        aria-label="Upload attachment"
+        aria-label={"上传附件"}
         type="file"
         accept="image/png,image/jpeg,image/webp,application/pdf"
         className="hidden"
@@ -94,9 +99,9 @@ export function Attachments({
                 variant="ghost"
                 size="icon"
                 className="h-6 w-6"
-                aria-label={`Remove ${a.name}`}
+                aria-label={`移除 ${a.name}`}
                 onClick={async () => {
-                  if (!confirm(`Remove ${a.name}?`)) return;
+                  if (!confirm(`确定移除 ${a.name} 吗？`)) return;
                   try {
                     await postJson(`/api/attachments/${a.id}`, undefined, "DELETE");
                     refresh();

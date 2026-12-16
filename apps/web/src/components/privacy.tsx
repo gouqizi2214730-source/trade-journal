@@ -23,7 +23,7 @@ export function PrivacyProvider({ children }: { children: ReactNode }) {
         if (current === null) localStorage.setItem(PRIVACY_KEY, String(saved));
         setError("");
       } catch {
-        setError("Could not read your privacy preference.");
+        setError("无法读取你的隐私偏好。");
       }
       setReady(true);
     };
@@ -42,7 +42,7 @@ export function PrivacyProvider({ children }: { children: ReactNode }) {
       localStorage.setItem(PRIVACY_KEY, String(next));
       setError("");
     } catch {
-      setError("Privacy changed for this page, but could not be saved in this browser.");
+      setError("本页的隐私设置已更改，但无法保存在此浏览器中。");
     }
   };
   return (
@@ -72,15 +72,15 @@ export function PrivacyToggle({
         }
         size="sm"
         variant={enabled ? "secondary" : "outline"}
-        aria-label={`Privacy mode ${enabled ? "on" : "off"}`}
+        aria-label={`隐私模式：${enabled ? "开" : "关"}`}
         aria-pressed={enabled}
         disabled={!ready}
         onClick={toggle}
-        title="Hide balances, P&L and trade prices across the journal"
+        title={"在整个日志中隐藏余额、盈亏和成交价格"}
       >
         {enabled ? <EyeOff /> : <Eye />}
-        {!iconOnly && (compact ? "Privacy" : "Privacy mode")}
-        {!iconOnly && <span className="ml-auto text-xs">{enabled ? "On" : "Off"}</span>}
+        {!iconOnly && (compact ? "隐私" : "隐私模式")}
+        {!iconOnly && <span className="ml-auto text-xs">{enabled ? "开" : "关"}</span>}
       </Button>
       {error && (
         <p
@@ -99,7 +99,7 @@ export function PrivacyToggle({
 }
 
 export function MonetaryValue({ children }: { children: ReactNode }) {
-  return usePrivacy() ? <span aria-label="Monetary value hidden">••••</span> : children;
+  return usePrivacy() ? <span aria-label={"金额已隐藏"}>••••</span> : children;
 }
 
 export function MonetaryField({
@@ -114,7 +114,7 @@ export function MonetaryField({
     <HoverHint content="Turn off privacy mode to edit this value">
       <div
         className="flex h-9 items-center rounded-md border px-3 text-sm"
-        aria-label="Monetary value hidden"
+        aria-label={"金额已隐藏"}
         tabIndex={0}
       >
         ••••

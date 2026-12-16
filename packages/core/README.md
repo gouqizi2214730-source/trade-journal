@@ -1,9 +1,9 @@
-# @luxalgo/journal-core
+# @fupanbook/core
 
 The pure domain engine behind [Trade Journal](https://github.com/LuxAlgo/trade-journal), LuxAlgo's open-source trade journal. No IO, no framework, zero runtime dependencies. Runs identically in Node and the browser.
 
 ```bash
-npm install @luxalgo/journal-core
+npm install @fupanbook/core
 ```
 
 ## What it does
@@ -19,7 +19,7 @@ import {
   dailyStats,
   dailyCumulative,
   equityCurve,
-} from "@luxalgo/journal-core";
+} from "@fupanbook/core";
 
 const trades = buildRoundTrips(executions, { method: "fifo" });
 const metrics = computeMetrics(trades, { timeZone: "America/New_York" });

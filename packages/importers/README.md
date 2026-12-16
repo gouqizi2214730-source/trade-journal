@@ -1,9 +1,9 @@
-# @luxalgo/journal-importers
+# @fupanbook/importers
 
-Statement and export parsers for [Trade Journal](https://github.com/LuxAlgo/trade-journal), LuxAlgo's open-source trade journal. Zero runtime dependencies beyond `@luxalgo/journal-core`. Runs in Node and the browser.
+Statement and export parsers for [Trade Journal](https://github.com/LuxAlgo/trade-journal), LuxAlgo's open-source trade journal. Zero runtime dependencies beyond `@fupanbook/core`. Runs in Node and the browser.
 
 ```bash
-npm install @luxalgo/journal-importers
+npm install @fupanbook/importers
 ```
 
 ## What it does
@@ -11,7 +11,7 @@ npm install @luxalgo/journal-importers
 Turns broker and journal exports into normalized executions, ready for `buildRoundTrips`.
 
 ```ts
-import { parseAuto, parseWithMapping, readHeaders, FORMATS } from "@luxalgo/journal-importers";
+import { parseAuto, parseWithMapping, readHeaders, FORMATS } from "@fupanbook/importers";
 
 const parsed = parseAuto(fileText, { timeZone: "America/New_York" });
 // -> { format, executions, warnings, skippedRows } or null when unrecognized

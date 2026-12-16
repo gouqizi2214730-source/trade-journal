@@ -2,8 +2,8 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import NotebookPage from "../src/app/notebook/page";
-import { TooltipProvider } from "../src/components/ui/tooltip";
+import NotebookPage from "@/pages/notebook/page";
+import { TooltipProvider } from "@/components/ui/tooltip";
 
 const state = vi.hoisted(() => ({
   url: "",
@@ -48,12 +48,12 @@ afterEach(async () => {
 });
 const removeButton = (name: string) =>
   container.querySelector<HTMLButtonElement>(
-    `.notebook-folders button[aria-label="Delete folder: ${name}"]`,
+    `.notebook-folders button[aria-label="删除文件夹：${name}"]`,
   )!;
 const dialog = () => document.querySelector('[role="dialog"]')!;
 const confirmButton = () =>
   [...dialog().querySelectorAll<HTMLButtonElement>("button")].find(
-    (button) => button.textContent === "Delete folder",
+    (button) => button.textContent === "删除文件夹",
   )!;
 
 it("offers removal for custom and built-in folders, with a cancellable confirmation", async () => {
@@ -62,10 +62,10 @@ it("offers removal for custom and built-in folders, with a cancellable confirmat
   expect(removeButton("All notes")).toBeNull();
   expect(removeButton("My notes")).toBeNull();
   await act(async () => removeButton("Trade notes").click());
-  expect(dialog().textContent).toContain("Its notes will be kept in My notes.");
+  expect(dialog().textContent).toContain("文件夹会被删除，其中的笔记会保留在「我的笔记」中。");
   await act(async () =>
     [...dialog().querySelectorAll<HTMLButtonElement>("button")]
-      .find((button) => button.textContent === "Cancel")!
+      .find((button) => button.textContent === "取消")!
       .click(),
   );
   expect(state.post).not.toHaveBeenCalled();

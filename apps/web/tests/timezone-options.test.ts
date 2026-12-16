@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { timeZoneLabel, timeZoneOptions } from "../src/lib/timezone-options";
+import { timeZoneLabel, timeZoneOptions } from "@fupanbook/shared/timezone-options";
 
 describe("searchable timezone choices", () => {
   it("includes every primary timezone supported by the runtime plus UTC", () => {

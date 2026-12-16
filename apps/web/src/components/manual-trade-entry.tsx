@@ -74,7 +74,7 @@ export function ManualTradeEntry({ onSaved }: { onSaved: () => void }) {
       });
       onSaved();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Couldn’t save the trade. Try again.");
+      setError(cause instanceof Error ? cause.message : "保存交易失败，请重试。");
     } finally {
       setBusy(false);
     }
@@ -85,13 +85,13 @@ export function ManualTradeEntry({ onSaved }: { onSaved: () => void }) {
       <AccountPicker value={accountId} onChange={setAccountId} kind="manual" />
       <div>
         <Label htmlFor={`${fieldId}-symbol`} className="mb-1 block text-xs text-muted-foreground">
-          Symbol
+          代码
         </Label>
         <Input
           id={`${fieldId}-symbol`}
           value={symbol}
           onChange={(event) => setSymbol(event.target.value.toUpperCase())}
-          placeholder="AAPL, ESZ6, BTCUSDT…"
+          placeholder={"AAPL、ESZ6、BTCUSDT…"}
         />
       </div>
       <div className="manual-executions space-y-3">
@@ -100,9 +100,9 @@ export function ManualTradeEntry({ onSaved }: { onSaved: () => void }) {
             key={index}
             className="manual-execution-row grid min-w-0 gap-2 rounded-lg border p-3"
           >
-            <legend className="px-1 text-xs text-muted-foreground">Execution {index + 1}</legend>
+            <legend className="px-1 text-xs text-muted-foreground">成交 {index + 1}</legend>
             <label className="manual-execution-date grid min-w-0 gap-1 text-xs text-muted-foreground">
-              Date & time
+              日期和时间
               <Input
                 type="datetime-local"
                 value={leg.datetime}
@@ -110,7 +110,7 @@ export function ManualTradeEntry({ onSaved }: { onSaved: () => void }) {
               />
             </label>
             <div className="grid min-w-0 gap-1 text-xs text-muted-foreground">
-              <span id={`${fieldId}-execution-side-${index}`}>Side</span>
+              <span id={`${fieldId}-execution-side-${index}`}>方向</span>
               <Select
                 value={leg.side}
                 onValueChange={(value) => setLeg(index, { side: value as "buy" | "sell" })}
@@ -119,13 +119,13 @@ export function ManualTradeEntry({ onSaved }: { onSaved: () => void }) {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="buy">Buy</SelectItem>
-                  <SelectItem value="sell">Sell</SelectItem>
+                  <SelectItem value="buy">买入</SelectItem>
+                  <SelectItem value="sell">卖出</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <label className="grid min-w-0 gap-1 text-xs text-muted-foreground">
-              Quantity
+              数量
               <Input
                 placeholder="qty"
                 inputMode="decimal"
@@ -134,7 +134,7 @@ export function ManualTradeEntry({ onSaved }: { onSaved: () => void }) {
               />
             </label>
             <label className="grid min-w-0 gap-1 text-xs text-muted-foreground">
-              Price
+              价格
               <MonetaryField>
                 <Input
                   placeholder="price"
@@ -145,7 +145,7 @@ export function ManualTradeEntry({ onSaved }: { onSaved: () => void }) {
               </MonetaryField>
             </label>
             <label className="grid min-w-0 gap-1 text-xs text-muted-foreground">
-              Fee
+              手续费
               <MonetaryField>
                 <Input
                   placeholder="fee"
@@ -159,25 +159,24 @@ export function ManualTradeEntry({ onSaved }: { onSaved: () => void }) {
         ))}
       </div>
       <div className="space-y-1">
-        <Label htmlFor={`${fieldId}-notes`}>Notes (optional)</Label>
+        <Label htmlFor={`${fieldId}-notes`}>笔记（可选）</Label>
         <textarea
           id={`${fieldId}-notes`}
           value={notes}
           onChange={(event) => setNotes(event.target.value)}
           maxLength={100000}
           rows={4}
-          placeholder="Your setup, why you took the trade, or what you learned…"
+          placeholder={"你的交易形态、入场理由，或者学到了什么…"}
           className="flex w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-50"
         />
         <p className="text-xs text-muted-foreground">
-          Markdown supported. Notes are saved with the trade; existing notes are kept when adding to
-          an open position.
+          支持 Markdown。笔记随交易保存；给持仓中的交易加仓时，原有笔记会保留。
         </p>
       </div>
       {unfinished.length > 0 && (
         <p className="text-xs text-muted-foreground">
-          Finish or clear {unfinished.length === 1 ? "execution" : "executions"}{" "}
-          {unfinished.join(", ")}: each needs a date & time, a quantity and a price.
+          Finish or clear {unfinished.length === 1 ? "execution" : "笔成交"} {unfinished.join(", ")}
+          : each needs a date & time, a quantity and a price.
         </p>
       )}
       {error && (
@@ -196,16 +195,16 @@ export function ManualTradeEntry({ onSaved }: { onSaved: () => void }) {
             ])
           }
         >
-          Add execution
+          添加成交
         </Button>
         <Button size="sm" onClick={save} disabled={!valid || busy}>
-          {busy ? "Saving…" : "Save trade"}
+          {busy ? "保存中…" : "保存交易"}
         </Button>
       </div>
       <p className="text-xs text-muted-foreground">
-        Dates and times use your device’s timezone. Executions matching an open position on{" "}
-        {symbol || "the symbol"} are stitched into round trips automatically (
-        {fmtNumber(legs.filter((leg) => leg.datetime).length, 0)} legs so far).
+        日期和时间使用本设备的时区。与持仓匹配的成交（相同 {symbol || "代码"}{" "}
+        ）会自动拼接成完整交易（目前
+        {fmtNumber(legs.filter((leg) => leg.datetime).length, 0)} 笔）。
       </p>
     </fieldset>
   );

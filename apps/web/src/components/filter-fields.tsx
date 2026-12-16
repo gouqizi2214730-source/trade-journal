@@ -2,27 +2,24 @@
 import { OptionSelect } from "@/components/ui/option-select";
 import { Checkbox } from "@/components/ui/checkbox";
 
-import type { AnalysisFilters, FilterKey } from "@luxalgo/journal-core";
+import type { AnalysisFilters, FilterKey } from "@fupanbook/core";
 import { useApi } from "@/lib/use-api";
 import { MonetaryField } from "./privacy";
 import { ChevronDown, CircleHelp } from "lucide-react";
 import { HoverHint } from "./ui/tooltip";
 import { DatePicker } from "./ui/date-picker";
 const FIELD_HINTS: Record<string, string> = {
-  From: "First included date. Closed trades use their closing day; open trades use their opening day.",
-  To: "Last included date. Dates follow the journal time zone.",
-  Strategy: "Include trades assigned to this playbook. All includes trades without a playbook.",
-  "Symbols (comma-separated)":
-    "Include these symbols. Separate multiple symbols with commas, for example AAPL, NVDA.",
-  "Exclude symbols": "Hide these symbols from the results. Separate multiple symbols with commas.",
-  "Required tags (comma-separated)":
-    "Filter by tags recorded on your trades. Separate multiple tags with commas.",
-  "Required mistakes":
-    "Filter by recorded trading mistakes. Separate multiple mistakes with commas.",
-  "Review status": "Find trades you have marked reviewed, or those still awaiting review.",
-  "Realized R": "Trade profit or loss expressed as a multiple of the trade's initial risk.",
-  "Planned R": "The planned reward relative to the trade's initial risk.",
-  "Minutes held": "Time between opening and closing a trade, measured in minutes.",
+  From: "第一个包含的日期。已平仓交易按平仓日，持仓中交易按开仓日。",
+  To: "最后一个包含的日期。日期按日志时区计算。",
+  Strategy: "包含指定此策略的交易。「全部」也包含未指定策略的交易。",
+  "代码（逗号分隔）": "只包含这些代码，多个代码用逗号分隔，例如 AAPL, NVDA。",
+  排除代码: "从结果中隐藏这些代码，多个代码用逗号分隔。",
+  "必含标签（逗号分隔）": "按交易上记录的标签筛选，多个标签用逗号分隔。",
+  必含错误: "按记录的交易错误筛选，多个错误用逗号分隔。",
+  复盘状态: "查找已标为复盘或尚待复盘的交易。",
+  "已实现 R": "以交易初始风险的倍数表示的盈亏。",
+  "计划 R": "相对交易初始风险的计划收益。",
+  持仓分钟数: "从开仓到平仓的时间，以分钟计。",
 };
 export const fieldClass = "h-9 w-full min-w-0 rounded-md border bg-background px-2 text-sm";
 export function Field({ label, children }: { label: string; children: React.ReactNode }) {
@@ -34,7 +31,7 @@ export function Field({ label, children }: { label: string; children: React.Reac
           <HoverHint heading={label} content={FIELD_HINTS[label.split(" · ")[0]!]}>
             <span
               tabIndex={0}
-              aria-label={`About ${label}`}
+              aria-label={`关于 ${label}`}
               className="inline-flex cursor-help rounded-sm text-muted-foreground/70 outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <CircleHelp aria-hidden="true" className="h-3 w-3" />
@@ -90,7 +87,7 @@ export function FilterFields({
           value={value[key] ?? ""}
           onValueChange={(next) => set(key, next)}
         >
-          <option value="">All</option>
+          <option value="">全部</option>
           {choices.map(([v, l]) => (
             <option key={v} value={v}>
               {l}
@@ -103,42 +100,40 @@ export function FilterFields({
   return (
     <div className="journal-filter-fields space-y-5">
       <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 md:grid-cols-3">
-        {input("from", "From", "date")}
-        {input("to", "To", "date")}
+        {input("from", "从", "date")}
+        {input("to", "至", "date")}
         {select(
           "playbookId",
-          "Strategy",
+          "策略",
           (playbooks?.playbooks ?? []).map((p) => [p.id, p.name]),
         )}
-        {input("symbol", "Symbols (comma-separated)")}
-        {input("excludeSymbol", "Exclude symbols")}
-        {input("tag", "Required tags (comma-separated)")}
-        {input("mistake", "Required mistakes")}
-        {select("direction", "Direction", [
-          ["long", "Long"],
-          ["short", "Short"],
+        {input("symbol", "代码（逗号分隔）")}
+        {input("excludeSymbol", "排除代码")}
+        {input("tag", "必含标签（逗号分隔）")}
+        {input("mistake", "必含错误")}
+        {select("direction", "方向", [
+          ["long", "做多"],
+          ["short", "做空"],
         ])}
-        {select("status", "Outcome", [
-          ["closed", "All closed"],
-          ["open", "Open"],
-          ["win", "Win"],
-          ["loss", "Loss"],
-          ["breakeven", "Breakeven"],
+        {select("status", "结果", [
+          ["closed", "全部已平仓"],
+          ["open", "持仓中"],
+          ["win", "盈利"],
+          ["loss", "亏损"],
+          ["breakeven", "保本"],
         ])}
-        {select("reviewed", "Review status", [
-          ["yes", "Reviewed"],
-          ["no", "Unreviewed"],
+        {select("reviewed", "复盘状态", [
+          ["yes", "已复盘"],
+          ["no", "未复盘"],
         ])}
         {select(
           "assetClass",
-          "Asset class",
+          "资产类别",
           ["equity", "futures", "forex", "option", "crypto", "cfd", "other"].map((v) => [v, v]),
         )}
       </div>
       <fieldset className="journal-filter-accounts rounded-lg border p-3">
-        <legend className="px-1 text-xs text-muted-foreground">
-          Accounts · none selected means all
-        </legend>
+        <legend className="px-1 text-xs text-muted-foreground">账户 · 不选即为全部</legend>
         <div className="flex flex-wrap gap-3">
           {accounts?.accounts
             .filter((a) => !a.archivedAt)
@@ -160,32 +155,32 @@ export function FilterFields({
       </fieldset>
       <details className="journal-filter-advanced">
         <summary className="flex cursor-pointer items-center justify-between gap-3 text-sm">
-          <span>Size, price, risk and time</span>
+          <span>仓位、价格、风险和时间</span>
           <ChevronDown aria-hidden="true" className="h-4 w-4 shrink-0 text-muted-foreground" />
         </summary>
         <div className="journal-filter-advanced-grid mt-3 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 md:grid-cols-4">
           {(
             [
-              ["quantity", "Total entry quantity"],
-              ["entry", "Entry price"],
-              ["exit", "Exit price"],
-              ["duration", "Minutes held"],
-              ["r", "Realized R"],
-              ["plannedR", "Planned R"],
-              ["pnl", "Net P&L"],
-              ["rating", "Rating"],
+              ["quantity", "入场总数量"],
+              ["entry", "入场价"],
+              ["exit", "离场价"],
+              ["duration", "持仓分钟数"],
+              ["r", "已实现 R"],
+              ["plannedR", "计划 R"],
+              ["pnl", "净盈亏"],
+              ["rating", "评分"],
             ] as const
           ).flatMap(([k, l]) => [
-            input(`${k}Min` as FilterKey, `${l} · min`, "number"),
-            input(`${k}Max` as FilterKey, `${l} · max`, "number"),
+            input(`${k}Min` as FilterKey, `${l} · 最小`, "number"),
+            input(`${k}Max` as FilterKey, `${l} · 最大`, "number"),
           ])}
-          {input("entryAfter", "Entry after", "time")}
-          {input("entryBefore", "Entry before", "time")}
-          {input("exitAfter", "Exit after", "time")}
-          {input("exitBefore", "Exit before", "time")}
+          {input("entryAfter", "入场晚于", "time")}
+          {input("entryBefore", "入场早于", "time")}
+          {input("exitAfter", "离场晚于", "time")}
+          {input("exitBefore", "离场早于", "time")}
         </div>
         <div className="journal-filter-weekdays mt-3 flex flex-wrap gap-2">
-          {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day, i) => (
+          {["日", "一", "二", "三", "四", "五", "六"].map((day, i) => (
             <label key={day} className="journal-filter-choice flex items-center gap-2 text-xs">
               <Checkbox
                 checked={(value.weekdays ?? "").split(",").includes(String(i))}

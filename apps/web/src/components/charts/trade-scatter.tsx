@@ -17,7 +17,7 @@ import {
   type PlottedTrade,
   type TradeXAxis,
   type TradeYAxis,
-} from "@/lib/trade-explorer";
+} from "@fupanbook/shared/trade-explorer";
 import { fmtMoney } from "@/lib/utils";
 import { usePrivacy } from "../privacy";
 import { ChartFrame } from "./chart-frame";
@@ -61,14 +61,14 @@ export function TradeScatter({
         ? privateMode
           ? "••••"
           : fmtMoney(n, currency)
-        : n.toLocaleString(undefined, { maximumFractionDigits: 1, notation: "compact" });
+        : n.toLocaleString("zh-CN", { maximumFractionDigits: 1, notation: "compact" });
   if (!tokens) return <div className="h-80" />;
   return (
     <ChartFrame height={340}>
       <ResponsiveContainer width="100%" height="100%">
         <ScatterChart
           margin={{ top: 12, right: 24, bottom: 8, left: 0 }}
-          aria-label="Individual trade outcomes. Select a point to inspect; all trades also have links in the table below."
+          aria-label={"每笔交易的结果。选择一个点查看详情；所有交易在下表中也有链接。"}
         >
           <CartesianGrid stroke={tokens.gridline} />
           <XAxis
@@ -103,23 +103,23 @@ export function TradeScatter({
                   <p className="font-medium">
                     {point.symbol} · {point.direction}
                   </p>
-                  <p className="text-xs">Closed {date.format(new Date(point.closedAt))}</p>
+                  <p className="text-xs">已平仓 {date.format(new Date(point.closedAt))}</p>
                   <p>
                     {x === "durationMinutes"
-                      ? `${point.x.toLocaleString(undefined, { maximumFractionDigits: 2 })} minutes`
+                      ? `${point.x.toLocaleString("zh-CN", { maximumFractionDigits: 2 })} 分钟`
                       : x === "entryMinute"
-                        ? `${clockLabel(point.x)} entry`
-                        : `Estimated ${x.toUpperCase()}: ${xLabel(point.x)}`}
+                        ? `${clockLabel(point.x)} 入场`
+                        : `估算 ${x.toUpperCase()}：${xLabel(point.x)}`}
                   </p>
                   <p>
                     {y === "netPnl"
-                      ? "Net P&L"
+                      ? "净盈亏"
                       : y === "realizedR"
-                        ? "Realized R"
-                        : `Estimated ${y.toUpperCase()}`}
+                        ? "已实现 R"
+                        : `估算 ${y.toUpperCase()}`}
                     : {yLabel(point.y)}
                   </p>
-                  <p className="text-xs text-muted-foreground">Select to inspect this trade</p>
+                  <p className="text-xs text-muted-foreground">选择以查看这笔交易</p>
                 </div>
               ) : null;
             }}

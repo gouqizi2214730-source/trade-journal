@@ -2,9 +2,9 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { TradeRating } from "../src/components/trade-rating";
-import { TooltipProvider } from "../src/components/ui/tooltip";
-import type { TradeMarketResult } from "../src/lib/market-data";
+import { TradeRating } from "@/components/trade-rating";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import type { TradeMarketResult } from "@fupanbook/shared/market-data";
 
 const chart = vi.hoisted(() => ({ setMarket: vi.fn(), destroy: vi.fn() }));
 vi.mock("@luxalgo/vela", () => ({
@@ -18,7 +18,7 @@ vi.mock("@luxalgo/vela", () => ({
   registerNativeIndicator: vi.fn(),
   unregisterNativeIndicator: vi.fn(),
 }));
-const { HistoricalReplay } = await import("../src/components/trade-market-data");
+const { HistoricalReplay } = await import("@/components/trade-market-data");
 let container: HTMLDivElement;
 let root: Root;
 beforeEach(() => {
@@ -41,19 +41,19 @@ it("previews all stars up to the hovered or focused rating without saving", asyn
   const save = vi.fn().mockResolvedValue(undefined);
   await act(async () => root.render(createElement(TradeRating, { value: 2, onChange: save })));
   await act(async () =>
-    button("Rate 4 stars").dispatchEvent(new MouseEvent("pointerover", { bubbles: true })),
+    button("评为 4 星").dispatchEvent(new MouseEvent("pointerover", { bubbles: true })),
   );
   expect(filled()).toBe(4);
   expect(save).not.toHaveBeenCalled();
   await act(async () =>
-    button("Rate 4 stars").dispatchEvent(
+    button("评为 4 星").dispatchEvent(
       new MouseEvent("pointerout", { bubbles: true, relatedTarget: document.body }),
     ),
   );
   expect(filled()).toBe(2);
-  await act(async () => button("Rate 5 stars").focus());
+  await act(async () => button("评为 5 星").focus());
   expect(filled()).toBe(5);
-  await act(async () => button("Rate 5 stars").blur());
+  await act(async () => button("评为 5 星").blur());
   expect(filled()).toBe(2);
 });
 
@@ -66,21 +66,21 @@ it("animates the selection immediately and restores the saved value if saving fa
       }),
   );
   await act(async () => root.render(createElement(TradeRating, { value: 2, onChange: save })));
-  await act(async () => button("Rate 4 stars").click());
+  await act(async () => button("评为 4 星").click());
   expect(save).toHaveBeenCalledWith(4);
   expect(filled()).toBe(4);
   expect(container.querySelectorAll(".journal-rating-selected")).toHaveLength(4);
   await act(async () => reject(new Error("offline")));
   expect(filled()).toBe(2);
-  expect(container.querySelector('[role="alert"]')?.textContent).toContain("not saved");
+  expect(container.querySelector('[role="alert"]')?.textContent).toContain("未保存");
 });
 
 it("saves a rating and allows selecting it again to clear it", async () => {
   const save = vi.fn().mockResolvedValue(undefined);
   await act(async () => root.render(createElement(TradeRating, { value: null, onChange: save })));
-  await act(async () => button("Rate 3 stars").click());
-  expect(button("Rate 3 stars").getAttribute("aria-pressed")).toBe("true");
-  await act(async () => button("Rate 3 stars").click());
+  await act(async () => button("评为 3 星").click());
+  expect(button("评为 3 星").getAttribute("aria-pressed")).toBe("true");
+  await act(async () => button("评为 3 星").click());
   expect(save.mock.calls.map(([value]) => value)).toEqual([3, null]);
   expect(filled()).toBe(0);
 });
@@ -126,28 +126,27 @@ const renderReplay = async (privacy = false) =>
       ),
     ),
   );
-const count = () =>
-  container.querySelector<HTMLInputElement>('[aria-label="Replay position"]')!.value;
+const count = () => container.querySelector<HTMLInputElement>('[aria-label="回放位置"]')!.value;
 it("reveals Vela after readiness and steps backwards and forwards without future candles", async () => {
   await renderReplay();
   expect(container.querySelector(".journal-replay-reveal")).toBeTruthy();
   expect(count()).toBe("3");
-  expect(button("Next candle").disabled).toBe(true);
-  await act(async () => button("Previous candle").click());
+  expect(button("下一根 K 线").disabled).toBe(true);
+  await act(async () => button("上一根 K 线").click());
   expect(count()).toBe("2");
   expect(chart.setMarket.mock.calls.at(-1)?.[0].data).toEqual(history.bars.slice(0, 2));
-  await act(async () => button("Previous candle").click());
+  await act(async () => button("上一根 K 线").click());
   expect(count()).toBe("1");
-  expect(button("Previous candle").disabled).toBe(true);
-  await act(async () => button("Next candle").click());
+  expect(button("上一根 K 线").disabled).toBe(true);
+  await act(async () => button("下一根 K 线").click());
   expect(count()).toBe("2");
-  await act(async () => button("Show all candles").click());
+  await act(async () => button("显示全部 K 线").click());
   expect(count()).toBe("3");
-  await act(async () => button("Restart replay").click());
+  await act(async () => button("重新回放").click());
   expect(count()).toBe("1");
 });
 it("hides the historical chart and controls in privacy mode", async () => {
   await renderReplay(true);
-  expect(container.querySelector('[aria-label="Replay position"]')).toBeNull();
-  expect(container.textContent).toContain("hidden in privacy mode");
+  expect(container.querySelector('[aria-label="回放位置"]')).toBeNull();
+  expect(container.textContent).toContain("隐私模式下历史价格和波动金额已隐藏");
 });

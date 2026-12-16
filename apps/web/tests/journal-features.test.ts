@@ -4,9 +4,9 @@ import {
   defaultRisk,
   EMPTY_DEFAULTS,
   type JournalDefaults,
-} from "../src/lib/journal-defaults";
-import { scheduledRules, progressScore, type Routine } from "../src/lib/progress";
-import { attachmentMime } from "../src/lib/attachment-validation";
+} from "@fupanbook/shared/journal-defaults";
+import { scheduledRules, progressScore, type Routine } from "@fupanbook/shared/progress";
+import { attachmentMime } from "@fupanbook/shared/attachment-validation";
 const defaults: JournalDefaults = {
   ...EMPTY_DEFAULTS,
   feeRules: [{ id: "1", accountId: "a", symbol: "ES", amount: 2, mode: "unit" }],

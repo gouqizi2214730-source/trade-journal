@@ -20,7 +20,7 @@ import {
   type PropEntry,
   type PropData,
   type PropAudit,
-} from "@/lib/prop-firms";
+} from "@fupanbook/shared/prop-firms";
 export type PropModal =
   | { kind: "account"; account?: PropAccount; parent?: PropAccount }
   | {
@@ -126,7 +126,7 @@ function Form({
           </p>
         )}
         <Button type="submit" disabled={busy}>
-          {busy ? "Saving…" : "Save record"}
+          {busy ? "保存中…" : "保存记录"}
         </Button>
       </form>
     </>
@@ -196,14 +196,8 @@ function AccountForm({
   );
   return (
     <Form
-      title={
-        old
-          ? "Edit prop account"
-          : modal.parent
-            ? "Track next attempt or phase"
-            : "Track a prop account"
-      }
-      description="Keep each evaluation, reset attempt and funding phase as its own record. Account size is nominal capital, not money you spent."
+      title={old ? "编辑自营账户" : modal.parent ? "跟踪下一次尝试或阶段" : "跟踪一个自营账户"}
+      description={"每次考核、重置和资金阶段各自单独记录。账户规模是名义资金，不是你花的钱。"}
       busy={busy}
       error={error}
       submit={() =>
@@ -211,9 +205,9 @@ function AccountForm({
       }
     >
       <div className="grid gap-3 sm:grid-cols-2">
-        {input("firm", "Firm name", true)}
-        {input("name", "Account / attempt name", true)}
-        <Field label="Program">
+        {input("firm", "公司名称", true)}
+        {input("name", "账户 / 考核名称", true)}
+        <Field label={"计划"}>
           <OptionSelect
             value={values.program}
             onValueChange={(program) => set({ ...values, program })}
@@ -225,7 +219,7 @@ function AccountForm({
             ))}
           </OptionSelect>
         </Field>
-        <Field label="Status">
+        <Field label={"状态"}>
           <OptionSelect
             value={values.status}
             onValueChange={(status) =>
@@ -244,32 +238,32 @@ function AccountForm({
             ))}
           </OptionSelect>
         </Field>
-        {input("currency", "Currency code", true)}
-        {input("size", "Nominal account size (optional)")}
-        <Field label="Opened on">
+        {input("currency", "货币代码", true)}
+        {input("size", "名义账户规模（可选）")}
+        <Field label={"开户日期"}>
           <DatePicker
-            label="Prop account opening date"
+            label={"自营账户开户日期"}
             value={values.openedOn}
             max={data.today}
             onValueChange={(openedOn) => set({ ...values, openedOn })}
           />
         </Field>
         {values.status !== "active" && (
-          <Field label="Resolved on">
+          <Field label={"结束日期"}>
             <DatePicker
-              label="Prop account closing date"
+              label={"自营账户结束日期"}
               value={values.closedOn}
               max={data.today}
               onValueChange={(closedOn) => set({ ...values, closedOn })}
             />
           </Field>
         )}
-        <Field label="Previous attempt / phase">
+        <Field label={"上一次尝试 / 阶段"}>
           <OptionSelect
             value={values.parentId}
             onValueChange={(parentId) => set({ ...values, parentId })}
           >
-            <option value="">None</option>
+            <option value="">无</option>
             {data.accounts
               .filter(
                 (a) =>
@@ -284,12 +278,12 @@ function AccountForm({
               ))}
           </OptionSelect>
         </Field>
-        <Field label="Link journal account (optional)">
+        <Field label={"关联日志账户（可选）"}>
           <OptionSelect
             value={values.journalAccountId}
             onValueChange={(journalAccountId) => set({ ...values, journalAccountId })}
           >
-            <option value="">No journal link</option>
+            <option value="">不关联日志</option>
             {journal?.accounts.map((a) => (
               <option key={a.id} value={a.id}>
                 {a.name}
@@ -299,37 +293,36 @@ function AccountForm({
         </Field>
       </div>
       <details>
-        <summary className="cursor-pointer text-sm">Renewal reminder</summary>
+        <summary className="cursor-pointer text-sm">续费提醒</summary>
         <p className="my-2 text-xs text-muted-foreground">
-          A reminder only. Record an expense when charged; nothing is charged or added
-          automatically.
+          仅作提醒。实际扣费后请记录一笔支出，不会自动扣费或添加记录。
         </p>
         <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="Next renewal">
+          <Field label={"下次续费"}>
             <DatePicker
-              label="Next renewal date"
+              label={"下次续费日期"}
               value={values.renewalOn}
               onValueChange={(renewalOn) => set({ ...values, renewalOn })}
             />
           </Field>
-          {input("renewalAmount", "Expected renewal amount")}
+          {input("renewalAmount", "预计续费金额")}
         </div>
         <Button
           type="button"
           variant="ghost"
           onClick={() => set({ ...values, renewalOn: "", renewalAmount: "" })}
         >
-          Clear reminder
+          清除提醒
         </Button>
       </details>
-      <Field label="Notes / rules / breach reason">
+      <Field label={"备注 / 规则 / 违规原因"}>
         <textarea
           className={`${fieldClass} h-24 py-2`}
           value={values.notes}
           onChange={(e) => set({ ...values, notes: e.target.value })}
         />
       </Field>
-      {old && input("reason", "Reason for change", true)}
+      {old && input("reason", "修改原因", true)}
     </Form>
   );
 }
@@ -383,18 +376,12 @@ function EntryForm({
   return (
     <Form
       title={
-        old
-          ? `Edit ${kind}`
-          : payout
-            ? "Log a payout request"
-            : refund
-              ? "Record an expense refund"
-              : "Record prop spending"
+        old ? `编辑 ${kind}` : payout ? "记录出金申请" : refund ? "记录支出退款" : "记录自营支出"
       }
       description={
         payout
-          ? "A request is not income. Record actual bank receipts separately, including partial payments. This does not request a payout from your firm."
-          : "Record cash that actually changed hands. Include taxes and fees in the amount paid. Do not duplicate trading commissions already included elsewhere."
+          ? "申请不算收入。实际到账请单独记录，包括部分到账。这里不会向公司发起出金申请。"
+          : "记录实际发生的资金往来，支付金额应包含税费。不要重复记录已在其他地方计入的交易佣金。"
       }
       busy={busy}
       error={error}
@@ -403,7 +390,7 @@ function EntryForm({
       }
     >
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Prop account">
+        <Field label={"自营账户"}>
           <OptionSelect
             disabled={Boolean(old || refund)}
             value={values.accountId}
@@ -412,21 +399,21 @@ function EntryForm({
               set({ ...values, accountId, firm: a?.firm ?? "", currency: a?.currency ?? "" });
             }}
           >
-            <option value="">{payout ? "Choose a funded account" : "Shared firm expense"}</option>
+            <option value="">{payout ? "选择一个已获资金的账户" : "公司共享费用"}</option>
             {data.accounts
               .filter((a) => !payout || ["funded", "instant_funded", "live"].includes(a.program))
               .map((a) => (
                 <option key={a.id} value={a.id}>
                   {a.firm} · {a.name}
-                  {a.archived ? " (archived)" : ""}
+                  {a.archived ? "（已归档）" : ""}
                 </option>
               ))}
           </OptionSelect>
         </Field>
-        {input("firm", "Firm", true, Boolean(values.accountId || old || refund))}
-        {input("currency", "Currency", true, Boolean(values.accountId || old || refund))}
+        {input("firm", "公司", true, Boolean(values.accountId || old || refund))}
+        {input("currency", "币种", true, Boolean(values.accountId || old || refund))}
         {!payout && !refund && (
-          <Field label="Expense category">
+          <Field label={"支出类别"}>
             <OptionSelect
               value={values.category}
               onValueChange={(category) => set({ ...values, category })}
@@ -439,20 +426,19 @@ function EntryForm({
             </OptionSelect>
           </Field>
         )}
-        {input("amount", payout ? "Gross requested amount (before split)" : "Actual amount", true)}
+        {input("amount", payout ? "申请总额（分成前）" : "实际金额", true)}
         {payout && (
           <>
-            {input("splitPercent", "Your share (%)", true)}
-            {input("fee", "Fees withheld from your share", true)}
+            {input("splitPercent", "你的分成比例（%）", true)}
+            {input("fee", "从你的分成中扣除的费用", true)}
             <p className="col-span-full text-xs text-muted-foreground">
-              If your amount is already after the firm split, enter 100% and only fees still to be
-              deducted. Never deduct the split twice.
+              如果金额已经是分成后的，请填 100%，只填仍需扣除的费用。不要重复扣除分成。
             </p>
           </>
         )}
-        <Field label={payout ? "Request date" : "Cash date"}>
+        <Field label={payout ? "申请日期" : "资金日期"}>
           <DatePicker
-            label={payout ? "Payout request date" : "Transaction date"}
+            label={payout ? "出金申请日期" : "交易日期"}
             value={values.occurredOn}
             max={data.today}
             onValueChange={(occurredOn) => set({ ...values, occurredOn })}
@@ -460,14 +446,14 @@ function EntryForm({
         </Field>
         {payout && (
           <>
-            <Field label="Expected payment date (optional)">
+            <Field label={"预计到账日期（可选）"}>
               <DatePicker
-                label="Expected payout date"
+                label={"预计出金日期"}
                 value={values.dueOn}
                 onValueChange={(dueOn) => set({ ...values, dueOn })}
               />
             </Field>
-            <Field label="Payout status">
+            <Field label={"出金状态"}>
               <OptionSelect
                 value={values.status}
                 onValueChange={(status) =>
@@ -483,9 +469,9 @@ function EntryForm({
             </Field>
           </>
         )}
-        {input("reference", "Invoice / payment reference")}
+        {input("reference", "发票 / 付款流水号")}
       </div>
-      <Field label="Notes">
+      <Field label={"笔记"}>
         <textarea
           className={`${fieldClass} h-20 py-2`}
           value={values.notes}
@@ -494,11 +480,10 @@ function EntryForm({
       </Field>
       {refund && (
         <p className="text-xs text-muted-foreground">
-          Linked expense: {values.parentId}. Refunds reduce costs and are shown separately from
-          payout income.
+          关联支出： {values.parentId}。退款会减少成本，并与出金收入分开显示。
         </p>
       )}
-      {old && input("reason", "Reason for change", true)}
+      {old && input("reason", "修改原因", true)}
     </Form>
   );
 }
@@ -520,8 +505,8 @@ function ReceiptForm({
   const { busy, error, save } = useSave(close, refresh);
   return (
     <Form
-      title="Record payout cash movement"
-      description={`Record the actual net amount credited or returned in ${payout.currency}. If your bank converted currencies, use the statement's original-currency amount; this tracker does not invent an exchange rate.`}
+      title={"记录出金资金变动"}
+      description={`记录以 ${payout.currency} 实际入账或退回的净额。如果银行做了货币兑换，请使用对账单上的原币种金额；本工具不会自行假设汇率。`}
       busy={busy}
       error={error}
       submit={() =>
@@ -535,35 +520,35 @@ function ReceiptForm({
       }
     >
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Movement">
+        <Field label={"变动"}>
           <OptionSelect value={values.kind} onValueChange={(kind) => set({ ...values, kind })}>
-            <option value="receipt">Money received</option>
-            <option value="reversal">Money returned / reversed</option>
+            <option value="receipt">收到资金</option>
+            <option value="reversal">资金退回 / 撤回</option>
           </OptionSelect>
         </Field>
-        <Field label={`Actual amount (${payout.currency})`}>
+        <Field label={`实际金额（${payout.currency}）`}>
           <Input
             required
             value={values.amount}
             onChange={(e) => set({ ...values, amount: e.target.value })}
           />
         </Field>
-        <Field label="Settlement date">
+        <Field label={"结算日期"}>
           <DatePicker
-            label="Settlement date"
+            label={"结算日期"}
             value={values.occurredOn}
             max={data.today}
             onValueChange={(occurredOn) => set({ ...values, occurredOn })}
           />
         </Field>
-        <Field label="Bank reference">
+        <Field label={"银行流水号"}>
           <Input
             value={values.reference}
             onChange={(e) => set({ ...values, reference: e.target.value })}
           />
         </Field>
       </div>
-      <Field label="Notes">
+      <Field label={"笔记"}>
         <textarea
           className={`${fieldClass} h-20 py-2`}
           value={values.notes}
@@ -571,8 +556,7 @@ function ReceiptForm({
         />
       </Field>
       <p className="text-xs text-muted-foreground">
-        Keep the request open for partial payments. Once the final payment arrives, edit the payout
-        status to Completed; a difference from the expected amount remains visible.
+        部分到账时请保持申请为未完成。最后一笔到账后，把出金状态改为「已完成」；与预期金额的差额会继续显示。
       </p>
     </Form>
   );
@@ -589,8 +573,8 @@ function ChangeForm({
       title={modal.name}
       description={
         modal.action === "account.archive"
-          ? "Archiving hides the account from the active list. Its cash history remains in returns. You can restore it later."
-          : "Voided records stay in the audit trail and are excluded from cash totals. They can be restored. Voiding a payout also excludes its receipts."
+          ? "归档后账户不再显示在活跃列表中，其资金历史仍计入回报，之后可以恢复。"
+          : "作废的记录会保留在审计记录中，并从资金合计中排除，可以恢复。作废一笔出金也会排除它的到账记录。"
       }
       busy={busy}
       error={error}
@@ -605,7 +589,7 @@ function ChangeForm({
         })
       }
     >
-      <Field label="Reason">
+      <Field label={"原因"}>
         <Input required value={reason} onChange={(e) => setReason(e.target.value)} />
       </Field>
     </Form>
@@ -620,22 +604,22 @@ function Detail({ modal, data }: Props & { modal: Extract<PropModal, { kind: "de
   return (
     <>
       <DialogHeader>
-        <DialogTitle>{account?.name ?? `${label(entry?.kind ?? "Entry")} details`}</DialogTitle>
+        <DialogTitle>{account?.name ?? `${label(entry?.kind ?? "Entry")} 详情`}</DialogTitle>
         <DialogDescription>
           {account?.firm ?? entry?.firm} · {modal.id}
         </DialogDescription>
       </DialogHeader>
       <p className="whitespace-pre-wrap text-sm">
-        {account?.notes || entry?.notes || "No notes added."}
+        {account?.notes || entry?.notes || "没有添加备注。"}
       </p>
       {account && (
         <>
           <p className="break-all text-xs text-muted-foreground">
-            Account ID for CSV imports: {account.id}
+            CSV 导入用的账户 ID： {account.id}
           </p>
           {account.parentId && (
             <p className="text-sm">
-              Previous attempt / phase:{" "}
+              上一次尝试 / 阶段：{" "}
               {data.accounts.find((a) => a.id === account.parentId)?.name ?? account.parentId}
             </p>
           )}
@@ -644,14 +628,14 @@ function Detail({ modal, data }: Props & { modal: Extract<PropModal, { kind: "de
               className="text-sm underline"
               href={`/trades?accounts=${encodeURIComponent(account.journalAccountId)}`}
             >
-              Open linked journal trades
+              打开关联的日志交易
             </a>
           )}
         </>
       )}
       <Attachments type={modal.type === "account" ? "prop-account" : "prop-entry"} id={modal.id} />
       <details>
-        <summary className="cursor-pointer text-sm">Edit history · latest 100 changes</summary>
+        <summary className="cursor-pointer text-sm">修改历史 · 最近 100 次</summary>
         <div className="mt-3 space-y-3">
           {history?.history.map((item) => (
             <details key={item.id} className="rounded-md border p-2 text-xs">
@@ -659,13 +643,11 @@ function Detail({ modal, data }: Props & { modal: Extract<PropModal, { kind: "de
                 {item.createdAt} ·{" "}
                 {item.reason.startsWith("CSV import") ? "CSV import" : item.reason}
               </summary>
-              <p className="my-2 font-medium">Before</p>
+              <p className="my-2 font-medium">修改前</p>
               <pre className="whitespace-pre-wrap break-all">
-                {item.beforeJson
-                  ? JSON.stringify(JSON.parse(item.beforeJson), null, 2)
-                  : "New record"}
+                {item.beforeJson ? JSON.stringify(JSON.parse(item.beforeJson), null, 2) : "新记录"}
               </pre>
-              <p className="my-2 font-medium">After</p>
+              <p className="my-2 font-medium">修改后</p>
               <pre className="whitespace-pre-wrap break-all">
                 {JSON.stringify(JSON.parse(item.afterJson), null, 2)}
               </pre>
@@ -704,24 +686,24 @@ function ImportForm({ close, refresh }: Props) {
   return (
     <>
       <DialogHeader>
-        <DialogTitle>Import prop cash CSV</DialogTitle>
+        <DialogTitle>导入自营资金 CSV</DialogTitle>
         <DialogDescription>
-          Import settled expenses, refunds and net payouts. Preview validates every row; an import
-          is all-or-nothing and repeated stable IDs are skipped.
+          导入已结算的支出、退款和净出金。预览会校验每一行；导入要么全部成功，要么全部不导入，重复的固定
+          ID 会被跳过。
         </DialogDescription>
       </DialogHeader>
       <a className="text-sm underline" href="/prop-cash-template.csv" download>
-        Download generic cash header template
+        下载通用资金表头模板
       </a>
       <p className="text-xs text-muted-foreground">
-        Use kind expense, refund or payout; date YYYY-MM-DD; positive amount in currency units. A
-        payout amount is cash already received after splits and fees. Payouts need account_id from
-        an account’s Details. A refund’s expense_id references its original CSV row ID. Put expenses
-        before their refunds. This is not a broker statement importer.
+        kind 填 expense、refund 或 payout；日期格式
+        YYYY-MM-DD；金额为正数，单位为货币单位。出金金额为扣除分成和费用后实际收到的现金。出金需要填写账户详情中的
+        account_id。退款的 expense_id 指向原支出的 CSV 行
+        ID。支出需排在其退款之前。这不是券商对账单导入器。
       </p>
       <Input
         type="file"
-        aria-label="Prop cash CSV file"
+        aria-label={"自营资金 CSV 文件"}
         accept=".csv,text/csv"
         disabled={busy}
         onChange={async (e) => {
@@ -731,18 +713,18 @@ function ImportForm({ close, refresh }: Props) {
           setError("");
           if (!file) return;
           if (file.size > 2 * 1024 * 1024) {
-            setError("Use a CSV up to 2 MB / 1,000 rows.");
+            setError("请使用不超过 2 MB / 1,000 行的 CSV。");
             return;
           }
           try {
             setContent(decodeImportFile(await file.arrayBuffer()));
           } catch {
-            setError("Could not read CSV.");
+            setError("无法读取 CSV。");
           }
         }}
       />
       <Button variant="outline" disabled={!content || busy} onClick={() => void act("preview")}>
-        {busy ? "Validating…" : "Validate & preview"}
+        {busy ? "校验中…" : "校验并预览"}
       </Button>
       {error && (
         <p role="alert" className="text-sm text-destructive">
@@ -752,7 +734,7 @@ function ImportForm({ close, refresh }: Props) {
       {result && (
         <>
           <p className="text-sm">
-            {result.imported} new records · {result.skipped} already imported.
+            {result.imported} 条新记录 · {result.skipped} 条已导入过。
           </p>
           <div className="space-y-2">
             {result.sample.map((row) => (
@@ -762,7 +744,7 @@ function ImportForm({ close, refresh }: Props) {
             ))}
           </div>
           <Button disabled={busy || result.imported === 0} onClick={() => void act("import")}>
-            Import {result.imported} records
+            导入 {result.imported} 条记录
           </Button>
         </>
       )}

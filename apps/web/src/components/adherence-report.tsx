@@ -2,7 +2,7 @@
 import { useApi } from "@/lib/use-api";
 import { useFilters } from "@/components/filter-bar";
 import { MonetaryValue } from "./privacy";
-import type { GroupSummary } from "@luxalgo/journal-core";
+import type { GroupSummary } from "@fupanbook/core";
 interface Adherence {
   id: string;
   total: number;
@@ -36,29 +36,29 @@ export function AdherenceReport({ bookId }: { bookId: string }) {
   return (
     <div className="space-y-3 border-t pt-3">
       <div className="flex items-center justify-between">
-        <span className="text-xs text-muted-foreground">Rule adherence</span>
+        <span className="text-xs text-muted-foreground">规则执行情况</span>
         <strong className="text-lg">{pct(b.rate)}</strong>
       </div>
       <p className="text-xs text-muted-foreground">
-        {b.evaluated}/{b.possible} rule assessments across {b.total} filtered closed trades.{" "}
-        {b.unassessed} trades still need assessment.
+        {b.evaluated}/{b.possible} 条规则评估，覆盖 {b.total} 笔筛选后的已平仓交易。 {b.unassessed}{" "}
+        笔交易尚待评估。
       </p>
       <div className="grid grid-cols-2 gap-3 text-xs">
         {[
-          ["All rules followed", b.followed],
-          ["At least one broken", b.broken],
+          ["全部规则已遵守", b.followed],
+          ["至少违反一条", b.broken],
         ].map(([title, stats]) => {
           const s = stats as GroupSummary;
           return (
             <div key={String(title)} className="rounded-md bg-muted/40 p-2">
               <p className="mb-1 font-medium">{String(title)}</p>
               <p>
-                {s.trades} trades · {pct(s.winRate)} win
+                {s.trades} 笔交易 · {pct(s.winRate)} 胜率
               </p>
               {b.currencies.length <= 1 && (
                 <p className={s.netPnl >= 0 ? "text-profit" : "text-loss"}>
                   <MonetaryValue>
-                    {s.netPnl.toLocaleString(undefined, { maximumFractionDigits: 2 })}{" "}
+                    {s.netPnl.toLocaleString("zh-CN", { maximumFractionDigits: 2 })}{" "}
                     {b.currencies[0] ?? ""}
                   </MonetaryValue>
                 </p>
@@ -68,25 +68,25 @@ export function AdherenceReport({ bookId }: { bookId: string }) {
         })}
       </div>
       {b.currencies.length > 1 && (
-        <p className="text-xs text-muted-foreground">P&L hidden for mixed currencies.</p>
+        <p className="text-xs text-muted-foreground">混合币种时盈亏已隐藏。</p>
       )}
       <details className="text-xs">
-        <summary className="cursor-pointer text-muted-foreground">Performance by rule</summary>
+        <summary className="cursor-pointer text-muted-foreground">按规则的表现</summary>
         <div className="mt-2 space-y-3">
           {b.rules.map((r) => (
             <div key={r.rule} className="border-t pt-2">
               <p className="font-medium">{r.rule}</p>
               <p className="text-muted-foreground">
-                {pct(r.rate)} followed · {r.evaluated} assessments
+                {pct(r.rate)} 已遵守 · {r.evaluated} 条评估
               </p>
               <p>
-                Followed: {r.followed.trades} trades / {pct(r.followed.winRate)} win · Broken:{" "}
-                {r.broken.trades} / {pct(r.broken.winRate)} win
+                遵守： {r.followed.trades} 笔交易 / {pct(r.followed.winRate)} 胜率 · 违反：{" "}
+                {r.broken.trades} / {pct(r.broken.winRate)} 胜率
               </p>
               {b.currencies.length <= 1 && (
                 <p>
-                  Net P&L: <MonetaryValue>{r.followed.netPnl.toFixed(2)}</MonetaryValue> followed /{" "}
-                  <MonetaryValue>{r.broken.netPnl.toFixed(2)}</MonetaryValue> broken{" "}
+                  净盈亏： <MonetaryValue>{r.followed.netPnl.toFixed(2)}</MonetaryValue> 已遵守 /{" "}
+                  <MonetaryValue>{r.broken.netPnl.toFixed(2)}</MonetaryValue> 已违反{" "}
                   {b.currencies[0] ?? ""}
                 </p>
               )}

@@ -35,7 +35,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       localStorage.setItem(THEME_KEY, next);
       setError("");
     } catch {
-      setError("Appearance changed, but your browser could not save it for next time.");
+      setError("外观已更改，但浏览器无法保存，下次打开会恢复原样。");
     }
   };
   return (
@@ -55,7 +55,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
 export function ThemeToggle({ iconOnly = false }: { iconOnly?: boolean }) {
   const { theme, ready, toggle } = useContext(ThemeContext);
-  const label = theme === "dark" ? "Switch to light mode" : "Switch to dark mode";
+  const label = theme === "dark" ? "切换到浅色模式" : "切换到深色模式";
   return (
     <Button
       type="button"
@@ -72,7 +72,7 @@ export function ThemeToggle({ iconOnly = false }: { iconOnly?: boolean }) {
       title={iconOnly ? label : undefined}
     >
       {theme === "dark" ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
-      {!iconOnly && (theme === "dark" ? "Light mode" : "Dark mode")}
+      {!iconOnly && (theme === "dark" ? "浅色模式" : "深色模式")}
     </Button>
   );
 }

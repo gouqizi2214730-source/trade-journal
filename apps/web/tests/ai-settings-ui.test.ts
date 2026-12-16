@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import type { AiConnection, AiProvider, AiSettingsPayload } from "../src/lib/ai-settings";
+import type { AiConnection, AiProvider, AiSettingsPayload } from "@fupanbook/shared/ai-settings";
 const state = vi.hoisted(() => ({
   post: vi.fn(),
   refresh: vi.fn(),
@@ -12,7 +12,7 @@ vi.mock("@/lib/use-api", () => ({
   postJson: (...args: unknown[]) => state.post(...args),
   useApi: () => ({ data: state.data, error: null, loading: false, refresh: state.refresh }),
 }));
-const { AiSettings } = await import("../src/components/ai-settings");
+const { AiSettings } = await import("@/components/ai-settings");
 let container: HTMLDivElement;
 let root: Root;
 const connection = (model: string, extra: Partial<AiConnection> = {}): AiConnection => ({
@@ -64,12 +64,12 @@ const type = (id: string, value: string) =>
   });
 const saveButton = () =>
   Array.from(container.querySelectorAll<HTMLButtonElement>("button")).find(
-    (b) => b.textContent === "Save AI settings",
+    (b) => b.textContent === "保存 AI 设置",
   )!;
 
 it("saves an OpenAI-compatible server with a model and no key", async () => {
   await render(settings("compatible"));
-  expect(container.textContent).toContain("API key (optional)");
+  expect(container.textContent).toContain("API 密钥（可选）");
   expect(saveButton().disabled).toBe(true);
   await type("ai-model", "llama3.1:8b");
   expect(saveButton().disabled).toBe(true);
@@ -99,9 +99,9 @@ it("shows the saved server and warns that a new URL drops its saved key", async 
     }),
   );
   expect(field("ai-base-url")!.value).toBe("https://router.example/api/v1");
-  expect(container.textContent).toContain("Saving a different server URL removes it.");
-  expect(container.textContent).toContain("Remove OpenAI-compatible key");
-  expect(container.textContent).toContain("Server configured");
+  expect(container.textContent).toContain("保存不同的服务器地址会删除它。");
+  expect(container.textContent).toContain("移除 OpenAI-compatible 密钥");
+  expect(container.textContent).toContain("已在服务器配置");
 });
 
 it("keeps hosted providers free of a server URL", async () => {

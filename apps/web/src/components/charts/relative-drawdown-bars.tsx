@@ -1,7 +1,7 @@
 "use client";
 
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import type { RelativeDrawdownPoint } from "@luxalgo/journal-core";
+import type { RelativeDrawdownPoint } from "@fupanbook/core";
 import { fmtPercent } from "@/lib/utils";
 import { tooltipStyle, useVizTokens } from "./tokens";
 import { ChartFrame } from "./chart-frame";
@@ -22,14 +22,14 @@ export function RelativeDrawdownBars({ data }: { data: RelativeDrawdownPoint[] }
   return (
     <div className="mt-2 border-t pt-3">
       <div className="mb-1 flex items-center justify-between gap-3 text-[10px] font-medium uppercase tracking-[0.08em] text-muted-foreground">
-        <span>Relative drawdown</span>
+        <span>相对回撤</span>
         <span className="tnum text-loss">
-          {available.length === 0 ? "Initial balance required" : `Max −${fmtPercent(maxDrawdown)}`}
+          {available.length === 0 ? "需要设置初始资金" : `最大 −${fmtPercent(maxDrawdown)}`}
         </span>
       </div>
       {available.length === 0 ? (
         <div className="flex h-20 items-center justify-center text-xs text-muted-foreground">
-          Set an initial balance to chart relative drawdown.
+          设置初始资金后才能绘制相对回撤图。
         </div>
       ) : (
         <ChartFrame height={96}>

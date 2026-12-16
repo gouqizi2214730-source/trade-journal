@@ -12,7 +12,7 @@ import {
 } from "recharts";
 import { Card, CardContent } from "./ui/card";
 import { useVizTokens, tooltipStyle } from "./charts/tokens";
-import { cashSummary, currencyDigits, propMoney } from "@/lib/prop-firms";
+import { cashSummary, currencyDigits, propMoney } from "@fupanbook/shared/prop-firms";
 
 type Summary = ReturnType<typeof cashSummary>;
 export function PropCashSummary({
@@ -31,20 +31,18 @@ export function PropCashSummary({
         <CardContent className="p-5 sm:p-6">
           <p className="flex items-center gap-2 text-sm font-medium">
             <span className="h-2 w-2 rounded-full bg-[var(--loss)]" />
-            Money spent
+            支出
           </p>
           <p className="mt-3 break-words text-3xl font-semibold tracking-tight tabular-nums">
             {money(summary.spent)}
           </p>
-          <p className="mt-3 text-xs text-muted-foreground">
-            All fees, subscriptions and other costs
-          </p>
+          <p className="mt-3 text-xs text-muted-foreground">全部费用、订阅和其他成本</p>
           <div className="mt-4 flex flex-wrap justify-between gap-2 border-t pt-3 text-xs">
             <span className="text-muted-foreground">
-              Refunded <span className="text-foreground">{money(summary.refunds)}</span>
+              已退款 <span className="text-foreground">{money(summary.refunds)}</span>
             </span>
             <span className="text-muted-foreground">
-              Net cost <span className="text-foreground">{money(summary.netSpend)}</span>
+              净成本 <span className="text-foreground">{money(summary.netSpend)}</span>
             </span>
           </div>
         </CardContent>
@@ -53,20 +51,20 @@ export function PropCashSummary({
         <CardContent className="p-5 sm:p-6">
           <p className="flex items-center gap-2 text-sm font-medium">
             <span className="h-2 w-2 rounded-full bg-[var(--brand)]" />
-            Payouts received
+            已收到出金
           </p>
           <p className="mt-3 break-words text-3xl font-semibold tracking-tight tabular-nums">
             {money(summary.received)}
           </p>
-          <p className="mt-3 text-xs text-muted-foreground">Money received, after any reversals</p>
+          <p className="mt-3 text-xs text-muted-foreground">收到的资金（扣除撤回后）</p>
           <p className="mt-4 border-t pt-3 text-xs text-muted-foreground">
-            Pending requests are tracked separately below.
+            待处理的申请在下方单独统计。
           </p>
         </CardContent>
       </Card>
       <Card className="bg-muted/30">
         <CardContent className="p-5 sm:p-6">
-          <p className="text-sm font-medium">Net after costs</p>
+          <p className="text-sm font-medium">扣除成本后净额</p>
           <p
             className="mt-3 break-words text-3xl font-semibold tracking-tight tabular-nums"
             style={{
@@ -82,11 +80,9 @@ export function PropCashSummary({
           >
             {money(summary.net)}
           </p>
-          <p className="mt-3 text-xs text-muted-foreground">
-            Payouts received + refunds − money spent
-          </p>
+          <p className="mt-3 text-xs text-muted-foreground">已收出金 + 退款 − 支出</p>
           <p className="mt-4 border-t pt-3 text-xs text-muted-foreground">
-            Return on net cost{" "}
+            净成本回报率{" "}
             <span className="text-foreground">
               {privacy
                 ? "••••"
@@ -119,29 +115,29 @@ export function PropCashComparison({
       <CardContent className="p-5 sm:p-6">
         <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h3 className="text-base font-semibold">Spending vs payouts</h3>
+            <h3 className="text-base font-semibold">支出与出金对比</h3>
             <p className="mt-1 text-xs text-muted-foreground">
-              Monthly cash flow{currency ? ` · ${currency}` : ""}
+              每月现金流{currency ? ` · ${currency}` : ""}
             </p>
           </div>
           <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
             <span className="flex items-center gap-2">
               <span className="h-2.5 w-2.5 rounded-sm bg-[var(--loss)]" />
-              Money spent
+              支出
             </span>
             <span className="flex items-center gap-2">
               <span className="h-2.5 w-2.5 rounded-sm bg-[var(--brand)]" />
-              Payouts received
+              已收到出金
             </span>
           </div>
         </div>
         {privacy || !currency || !rows.length ? (
           <p className="flex min-h-48 items-center justify-center text-center text-sm text-muted-foreground">
             {privacy
-              ? "Chart hidden in privacy mode."
+              ? "隐私模式下图表已隐藏。"
               : !currency
-                ? "Choose a currency in Filters to compare spending and payouts."
-                : "Record an expense or a payout receipt to start your comparison."}
+                ? "请在筛选中选择币种来比较支出和出金。"
+                : "记录一笔支出或出金到账，即可开始对比。"}
           </p>
         ) : (
           <div className="h-64 min-w-0 sm:h-72">
@@ -193,16 +189,16 @@ export function PropCashComparison({
                               {propMoney(Math.round(Number(item.value) * divisor), currency)}
                             </p>
                           ))}
-                          <p>Refunds: {propMoney(payload[0]!.payload.refunds, currency)}</p>
+                          <p>退款： {propMoney(payload[0]!.payload.refunds, currency)}</p>
                           <p className="mt-1 border-t pt-1">
-                            Net after costs: {propMoney(payload[0]!.payload.net, currency)}
+                            扣除成本后净额： {propMoney(payload[0]!.payload.net, currency)}
                           </p>
                         </div>
                       ) : null
                     }
                   />
                   <Bar
-                    name="Money spent"
+                    name={"支出"}
                     dataKey="spent"
                     fill={t.loss}
                     radius={[3, 3, 0, 0]}
@@ -210,7 +206,7 @@ export function PropCashComparison({
                     isAnimationActive={false}
                   />
                   <Bar
-                    name="Payouts received"
+                    name={"已收到出金"}
                     dataKey="received"
                     fill={t.brand}
                     radius={[3, 3, 0, 0]}
@@ -223,7 +219,7 @@ export function PropCashComparison({
           </div>
         )}
         <p className="mt-4 text-xs text-muted-foreground">
-          Refunds reduce your net cost. Hover a month for refunds and the final net amount.
+          退款会减少净成本。鼠标悬停在月份上可查看退款和最终净额。
         </p>
       </CardContent>
     </Card>

@@ -10,7 +10,7 @@ import {
   currencyName,
   parseCurrencyConversion,
   type CurrencyConversion,
-} from "@/lib/currencies";
+} from "@fupanbook/shared/currencies";
 import { postJson, useApi } from "@/lib/use-api";
 
 export function CurrencySettings() {
@@ -56,13 +56,13 @@ export function CurrencySettings() {
         (code) => code !== reportingCurrency && !config.rates[code],
       );
       if (enabled && missing.length)
-        throw new Error(`Enter a rate for ${missing.join(", ")} before enabling conversion.`);
+        throw new Error(`启用换算前请填写 ${missing.join(", ")} 的汇率。`);
       setBusy(true);
       await postJson("/api/settings", { currencyConversion: config }, "PATCH");
       setSaved(true);
       settings.refresh();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not save conversion rates.");
+      setError(cause instanceof Error ? cause.message : "无法保存汇率。");
     } finally {
       setBusy(false);
     }
@@ -70,11 +70,11 @@ export function CurrencySettings() {
   return (
     <Card id="currency-conversion" className="scroll-mt-20">
       <CardHeader>
-        <CardTitle>Currency conversion</CardTitle>
+        <CardTitle>货币换算</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         <p className="text-sm text-muted-foreground">
-          Combine accounts using your own saved exchange rates. Works entirely offline.
+          用你自己保存的汇率合并多个账户，完全离线运行。
         </p>
         <fieldset disabled={busy || !settings.data || !accounts.data} className="space-y-4">
           <label className="flex items-center gap-2 text-sm">
@@ -86,10 +86,10 @@ export function CurrencySettings() {
                 dirty();
               }}
             />
-            Convert dashboard and calendar to the reporting currency
+            仪表盘和日历换算为报告币种
           </label>
           <div className="space-y-1">
-            <Label htmlFor="reporting-currency">Reporting currency</Label>
+            <Label htmlFor="reporting-currency">报告币种</Label>
             <CurrencyPicker
               id="reporting-currency"
               value={reportingCurrency}
@@ -101,7 +101,7 @@ export function CurrencySettings() {
               }}
             />
             <p className="text-xs text-muted-foreground">
-              Changing the reporting currency clears the draft rates. Enter new rates before saving.
+              修改报告币种会清空草稿汇率，保存前请重新填写。
             </p>
           </div>
           <div className="space-y-3">
@@ -116,7 +116,7 @@ export function CurrencySettings() {
                     step="any"
                     min="0"
                     className="w-40"
-                    aria-label={`Reporting-currency units per 1 ${code}`}
+                    aria-label={`每 1 ${code} 折合报告币种`}
                     value={code === reportingCurrency ? "1" : (rates[code] ?? "")}
                     disabled={code === reportingCurrency}
                     onChange={(event) => {
@@ -130,12 +130,10 @@ export function CurrencySettings() {
             ))}
           </div>
           <p className="text-xs text-muted-foreground">
-            These are fixed baseline rates, not live market rates. Changing saved rates recalculates
-            all dashboard and calendar history, including starting balances and drawdown. Original
-            account records, trade details and reports keep their account currencies.
+            这些是固定的基准汇率，不是实时市场汇率。修改已保存的汇率会重新计算仪表盘和日历的全部历史，包括初始资金和回撤。原始账户记录、交易详情和报告仍保留账户本身的币种。
           </p>
           <Button onClick={save} disabled={busy}>
-            {busy ? "Saving…" : "Save conversion settings"}
+            {busy ? "保存中…" : "保存换算设置"}
           </Button>
         </fieldset>
         {(error || settings.error || accounts.error) && (
@@ -145,7 +143,7 @@ export function CurrencySettings() {
         )}
         {saved && (
           <p role="status" className="text-sm text-muted-foreground">
-            Conversion settings saved. Dashboard and calendar figures now use these settings.
+            换算设置已保存，仪表盘和日历数据已使用新设置。
           </p>
         )}
       </CardContent>
