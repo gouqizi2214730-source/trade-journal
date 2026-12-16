@@ -50,56 +50,50 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           npx electron-builder --win --x64 --publish never
-      - name: 隔离冒烟测试
+      - name: 隔离冒烟测试（真实 Electron utilityProcess 启动）
         shell: pwsh
         run: |
           $unpacked = Resolve-Path "apps/desktop/dist/win-unpacked"
-          foreach ($f in @("FupanBook.exe", "resources/server/index.cjs", "resources/web/index.html", "resources/app-update.yml")) {
+          foreach ($f in @("FupanBook.exe", "resources/app.asar", "resources/server/index.cjs", "resources/web/index.html", "resources/app-update.yml")) {
             if (!(Test-Path "$unpacked/$f")) { throw "安装包缺少 $f" }
           }
           $iso = Join-Path $env:RUNNER_TEMP "isolated"
           Copy-Item -Recurse -Force $unpacked $iso
-          $token = [Guid]::NewGuid().ToString("N")
-          $env:ELECTRON_RUN_AS_NODE = "1"
-          $env:NODE_ENV = "production"
-          $env:HOSTNAME = "127.0.0.1"
-          $env:PORT = "34798"
-          $env:FUPANBOOK_DATA_DIR = "$env:RUNNER_TEMP\fupanbook-smoke-data"
-          $env:FUPANBOOK_WEB_DIR = "$iso\resources\web"
-          $env:FUPANBOOK_INTERNAL_TOKEN = $token
-          $env:NODE_PATH = "$iso\resources\app.asar.unpacked\node_modules;$iso\resources\app.asar\node_modules"
-          $p = Start-Process -PassThru -NoNewWindow -FilePath "$iso\FupanBook.exe" `
-            -ArgumentList "$iso\resources\server\index.cjs" `
-            -WorkingDirectory "$iso\resources\server" `
-            -RedirectStandardOutput "$env:RUNNER_TEMP\server.log" `
-            -RedirectStandardError "$env:RUNNER_TEMP\server.err"
-          $ok = $false
-          for ($i = 0; $i -lt 60; $i++) {
-            Start-Sleep -Milliseconds 500
-            try {
-              $health = (Invoke-WebRequest -UseBasicParsing http://127.0.0.1:34798/api/health).Content
-              if ($health -match '"ok":true' -and $health -match 'FupanBook') { $ok = $true; break }
-            } catch {}
-          }
-          $homeHtml = ""
-          $demo = ""
-          if ($ok) {
-            $homeHtml = (Invoke-WebRequest -UseBasicParsing http://127.0.0.1:34798/).Content
-            $demo = (Invoke-WebRequest -UseBasicParsing -Method Post http://127.0.0.1:34798/api/demo).Content
-            try {
-              Invoke-WebRequest -UseBasicParsing -Method Post -Headers @{ "X-FupanBook-Internal" = $token } http://127.0.0.1:34798/api/system/shutdown | Out-Null
-              Start-Sleep 1
-            } catch {}
-          }
-          if (!$p.HasExited) { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue }
+          $userData = Join-Path $env:RUNNER_TEMP "smoke-userdata"
+          $smokeOut = Join-Path $env:RUNNER_TEMP "smoke-result.json"
+          New-Item -ItemType Directory -Force $userData | Out-Null
+          $env:FUPANBOOK_USER_DATA = $userData
+          $env:FUPANBOOK_SMOKE_TEST = "1"
+          $env:FUPANBOOK_SMOKE_OUT = $smokeOut
           Remove-Item Env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue
-          if (!$ok) {
-            Get-Content "$env:RUNNER_TEMP\server.log", "$env:RUNNER_TEMP\server.err" -ErrorAction SilentlyContinue
-            throw "嵌入式服务端未通过健康检查"
+          Remove-Item Env:NODE_PATH -ErrorAction SilentlyContinue
+          $p = Start-Process -PassThru -NoNewWindow -FilePath "$iso\FupanBook.exe" `
+            -ArgumentList "--disable-gpu", "--no-sandbox" `
+            -WorkingDirectory $iso
+          $exited = $p.WaitForExit(60000)
+          if (!$exited) {
+            Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+            Get-Content "$userData\logs\app.log", "$userData\logs\server.log" -ErrorAction SilentlyContinue
+            throw "真实 Electron 冒烟测试超时（60s）"
           }
-          if ($homeHtml -notmatch "复盘本") { throw "首页未返回复盘本 HTML" }
-          if ($demo -notmatch "inserted") { throw "演示数据写入失败：$demo" }
-          Write-Host "冒烟测试通过：$demo"
+          $raw = if (Test-Path $smokeOut) { Get-Content $smokeOut -Raw } else { "" }
+          if ($p.ExitCode -ne 0 -or !$raw) {
+            Write-Host "=== smoke-result.json ===`n$raw"
+            Write-Host "=== app.log ==="
+            Get-Content "$userData\logs\app.log" -ErrorAction SilentlyContinue
+            Write-Host "=== server.log ==="
+            Get-Content "$userData\logs\server.log" -ErrorAction SilentlyContinue
+            throw "真实 Electron 冒烟测试失败（退出码 $($p.ExitCode)）"
+          }
+          $res = $raw | ConvertFrom-Json
+          if (-not $res.ok) {
+            Write-Host $raw
+            throw "冒烟断言未通过"
+          }
+          if ($res.brokerTop3 -notcontains "exness") {
+            throw "券商列表缺少 exness：$($res.brokerTop3 -join ',')"
+          }
+          Write-Host "真实 Electron 冒烟测试通过：$raw"
           Get-ChildItem apps/desktop/dist -File | Select-Object Name, Length
       - name: 发布到 GitHub Releases
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
