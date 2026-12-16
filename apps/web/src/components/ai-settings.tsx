@@ -8,7 +8,7 @@ import {
   AI_PROVIDERS,
   type AiProvider,
   type AiSettingsPayload,
-} from "@/lib/ai-settings";
+} from "@fupanbook/shared/ai-settings";
 import { postJson, useApi } from "@/lib/use-api";
 import { Button } from "./ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
@@ -39,14 +39,14 @@ export function AiSettings() {
   const name = AI_PROVIDER_NAMES[provider];
   const disabled = busy || loading || !data;
   const keyHint = environment
-    ? `Using ${AI_KEY_VARIABLES[provider]} from the server environment. Change or remove that variable on the server to update the key.`
+    ? `正在使用服务器环境中的 ${AI_KEY_VARIABLES[provider]}。如需更新密钥，请在服务器上修改或删除该变量。`
     : compatible
       ? connection?.source === "saved"
-        ? "Leave blank to keep your saved key. Saving a different server URL removes it."
-        : "Only needed if your server requires one."
+        ? "留空则保留已保存的密钥。保存不同的服务器地址会删除它。"
+        : "仅在你的服务器需要时填写。"
       : connection?.configured
-        ? "Leave blank to keep your saved key, or enter a replacement."
-        : "Add your API key, then save to use this provider.";
+        ? "留空则保留已保存的密钥，或输入新密钥替换。"
+        : "填入 API 密钥并保存后即可使用此服务商。";
 
   const save = async (remove = false) => {
     setBusy(true);
@@ -80,27 +80,27 @@ export function AiSettings() {
   return (
     <Card id="ai-settings" className="scroll-mt-24">
       <CardHeader>
-        <CardTitle>AI (bring your own key)</CardTitle>
+        <CardTitle>AI（使用你自己的密钥）</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
         <p className="text-sm text-muted-foreground">
-          Use Anthropic, OpenAI, or an OpenAI-compatible server such as Ollama, LM Studio or
-          OpenRouter for recaps, trade critiques, and “ask your journal”. Your key is encrypted at
-          rest. AI requests go from your server directly to the provider you select.
+          使用 Anthropic、OpenAI 或兼容 OpenAI 的服务器（如 Ollama、LM
+          Studio、OpenRouter、DeepSeek）来生成回顾、交易点评和「问问日志」。密钥加密保存，AI
+          请求从你的电脑直接发送到所选服务商。
         </p>
         {data && (
           <p className="text-xs text-muted-foreground">
-            Active provider: {AI_PROVIDER_NAMES[data.aiProvider]} ·{" "}
+            当前服务商： {AI_PROVIDER_NAMES[data.aiProvider]} ·{" "}
             {data.aiConfigured
               ? data.aiProvider === "compatible"
-                ? "Server configured"
-                : "Key configured"
-              : "Not configured"}
+                ? "已在服务器配置"
+                : "已配置密钥"
+              : "未配置"}
           </p>
         )}
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-1">
-            <Label htmlFor="ai-provider">Provider</Label>
+            <Label htmlFor="ai-provider">服务商</Label>
             <OptionSelect
               id="ai-provider"
               value={provider}
@@ -122,12 +122,12 @@ export function AiSettings() {
             </OptionSelect>
           </div>
           <div className="space-y-1">
-            <Label htmlFor="ai-model">Model ID</Label>
+            <Label htmlFor="ai-model">模型 ID</Label>
             <Input
               id="ai-model"
               value={model}
               disabled={disabled}
-              placeholder={compatible ? "e.g. llama3.1:8b" : AI_DEFAULT_MODELS[provider]}
+              placeholder={compatible ? "例如 llama3.1:8b" : AI_DEFAULT_MODELS[provider]}
               onChange={(event) => {
                 setModel(event.target.value);
                 setSaved("");
@@ -136,12 +136,11 @@ export function AiSettings() {
           </div>
         </div>
         <p className="text-xs text-muted-foreground">
-          Use a text model available to your provider account or server. Each provider keeps its own
-          model and key.
+          使用你的服务商账户或服务器上可用的文本模型。每个服务商各自保存模型和密钥。
         </p>
         {compatible && (
           <div className="space-y-1">
-            <Label htmlFor="ai-base-url">Server URL</Label>
+            <Label htmlFor="ai-base-url">服务器地址</Label>
             <Input
               id="ai-base-url"
               type="url"
@@ -156,16 +155,14 @@ export function AiSettings() {
               spellCheck={false}
             />
             <p className="text-xs text-muted-foreground">
-              The API root your server documents, usually ending in /v1, such as
-              http://localhost:11434/v1 for Ollama or https://openrouter.ai/api/v1. It must be
-              reachable from the machine running the journal.
+              你的服务器文档中给出的 API 根地址，通常以 /v1 结尾，例如 Ollama 的
+              http://localhost:11434/v1、OpenRouter 的 https://openrouter.ai/api/v1、DeepSeek 的
+              https://api.deepseek.com/v1。运行日志的电脑必须能访问该地址。
             </p>
           </div>
         )}
         <div className="space-y-1">
-          <Label htmlFor="ai-api-key">
-            {compatible ? "API key (optional)" : `${name} API key`}
-          </Label>
+          <Label htmlFor="ai-api-key">{compatible ? "API 密钥（可选）" : `${name} API 密钥`}</Label>
           <Input
             id="ai-api-key"
             type="password"
@@ -177,9 +174,9 @@ export function AiSettings() {
             }}
             placeholder={
               connection?.source
-                ? "Key configured"
+                ? "已配置密钥"
                 : compatible
-                  ? "Optional"
+                  ? "可选"
                   : provider === "anthropic"
                     ? "sk-ant-…"
                     : "sk-…"
@@ -208,11 +205,11 @@ export function AiSettings() {
             }
             onClick={() => save()}
           >
-            {busy ? "Saving…" : "Save AI settings"}
+            {busy ? "保存中…" : "保存 AI 设置"}
           </Button>
           {connection?.source === "saved" && (
             <Button variant="outline" disabled={disabled} onClick={() => save(true)}>
-              Remove {name} key
+              移除 {name} 密钥
             </Button>
           )}
         </div>

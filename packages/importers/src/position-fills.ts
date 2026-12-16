@@ -1,4 +1,4 @@
-import type { ImportMetadata } from "@luxalgo/journal-core";
+import type { ImportMetadata } from "@fupanbook/core";
 import type { ImportedExecution } from "./types";
 
 export type PositionFacts = NonNullable<ImportMetadata["position"]>;

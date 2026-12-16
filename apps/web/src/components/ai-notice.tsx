@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/lib/router";
 import { useId } from "react";
 import { ArrowUpRight, CircleAlert, Sparkles, X } from "lucide-react";
-import { aiFeedback } from "@/lib/ai-feedback";
+import { aiFeedback } from "@fupanbook/shared/ai-feedback";
 import { Button } from "./ui/button";
 
 export function AiNotice({
@@ -57,7 +57,7 @@ export function AiNotice({
             className="mt-3 h-8 text-xs"
             onClick={onRetry}
           >
-            Try again
+            重试
           </Button>
         ) : null}
       </div>
@@ -66,7 +66,7 @@ export function AiNotice({
         variant="ghost"
         size="icon"
         className="-mr-1 -mt-1 h-7 w-7 shrink-0 text-muted-foreground"
-        aria-label="Dismiss AI notice"
+        aria-label={"关闭 AI 提示"}
         onClick={onDismiss}
       >
         <X className="h-3.5 w-3.5" />

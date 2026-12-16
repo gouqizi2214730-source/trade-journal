@@ -1,13 +1,13 @@
 "use client";
 import { HoverHint } from "./ui/tooltip";
 
-import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import type { CalendarMonth } from "@luxalgo/journal-core";
+import { Link } from "@/lib/router";
+import { useSearchParams } from "@/lib/router";
+import type { CalendarMonth } from "@fupanbook/core";
 import { cn, fmtMoney } from "@/lib/utils";
 import { Pnl } from "./pnl";
 import { MonetaryValue, usePrivacy } from "./privacy";
-import type { CalendarPnlPoint } from "@/lib/calendar-insights";
+import type { CalendarPnlPoint } from "@fupanbook/shared/calendar-insights";
 import { CalendarDayPreview } from "./calendar-day-preview";
 
 const compactFormatters = new Map<string, Intl.NumberFormat>();
@@ -49,13 +49,13 @@ export function CalendarPnl({
   return (
     <div className="journal-calendar min-w-0 w-full">
       <div className="journal-calendar-grid grid gap-1 text-xs">
-        {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((weekday) => (
+        {["日", "一", "二", "三", "四", "五", "六"].map((weekday) => (
           <div key={weekday} className="px-1 pb-1 text-muted-foreground">
             {weekday}
           </div>
         ))}
         <div className="journal-calendar-week-heading px-1 pb-1 text-right text-muted-foreground">
-          Week
+          周
         </div>
         {calendar.weeks.map((week, weekIndex) => (
           <CalendarWeekRow
@@ -70,14 +70,14 @@ export function CalendarPnl({
       </div>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs sm:text-sm">
         <span className="text-muted-foreground">
-          {calendar.tradingDays} trading days {monetary && <>· {calendar.winningDays} green</>}
+          {calendar.tradingDays} 个交易日 {monetary && <>· {calendar.winningDays} 盈利</>}
         </span>
         <span>
-          Month:{" "}
+          月份：{" "}
           {monetary ? (
             <Pnl value={calendar.monthNetPnl} currency={currency} className="font-semibold" />
           ) : (
-            <span className="text-muted-foreground">Multiple currencies</span>
+            <span className="text-muted-foreground">多种币种</span>
           )}
         </span>
       </div>
@@ -134,7 +134,7 @@ function CalendarWeekRow({
             <Link
               key={day.date}
               href={`/journal/${day.date}?${search}`}
-              aria-label={`${day.date}, ${!monetary ? "Multiple currencies" : privacy ? "P&L hidden" : fmtMoney(day.netPnl, currency)}, ${day.trades} trades`}
+              aria-label={`${day.date}，${!monetary ? "Multiple currencies" : privacy ? "P&L hidden" : fmtMoney(day.netPnl, currency)}，${day.trades} 笔交易`}
               className={cn(
                 "journal-calendar-day journal-calendar-day-link min-w-0 rounded-md border",
                 !traded && "border-transparent bg-muted/30",
@@ -172,7 +172,7 @@ function CalendarWeekRow({
                     )}
                   </div>
                   <div className="journal-calendar-trades text-muted-foreground">
-                    {day.trades} trade{day.trades === 1 ? "" : "s"}
+                    {day.trades} 笔交易{day.trades === 1 ? "" : "s"}
                   </div>
                 </>
               )}
@@ -181,13 +181,13 @@ function CalendarWeekRow({
         );
       })}
       <div className="journal-calendar-week flex rounded-md bg-muted/40 p-1.5">
-        <span className="journal-calendar-week-label text-muted-foreground">Week total</span>
+        <span className="journal-calendar-week-label text-muted-foreground">本周合计</span>
         {week.weekTrades > 0 ? (
           <>
             {monetary && (
               <Pnl value={week.weekNetPnl} currency={currency} className="font-medium" />
             )}
-            <span className="text-muted-foreground">{week.weekTrades} trades</span>
+            <span className="text-muted-foreground">{week.weekTrades} 笔交易</span>
           </>
         ) : (
           <span className="text-muted-foreground">–</span>

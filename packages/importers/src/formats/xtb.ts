@@ -1,4 +1,4 @@
-import type { AssetClass } from "@luxalgo/journal-core";
+import type { AssetClass } from "@fupanbook/core";
 import { headerKey, hasHeaders, parseCsv, pick, toRecords, type Row } from "../csv";
 import { parseTimestamp } from "../dates";
 import { parseMoney, parseQuantity } from "../numbers";

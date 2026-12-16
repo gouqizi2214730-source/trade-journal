@@ -59,7 +59,7 @@ export function AccountCreateForm({
       setName("");
       setBalance("0");
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Account creation failed.");
+      setError(cause instanceof Error ? cause.message : "创建账户失败。");
     } finally {
       setSaving(false);
       onSavingChange?.(false);
@@ -73,10 +73,10 @@ export function AccountCreateForm({
         if (!saving) void create();
       }}
     >
-      {showTitle && <h3 className="text-sm font-medium">Create account</h3>}
+      {showTitle && <h3 className="text-sm font-medium">创建账户</h3>}
       {!kind && (
         <div className="space-y-1">
-          <Label htmlFor={`${fieldId}-kind`}>Account type</Label>
+          <Label htmlFor={`${fieldId}-kind`}>账户类型</Label>
           <select
             id={`${fieldId}-kind`}
             className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
@@ -84,14 +84,14 @@ export function AccountCreateForm({
             disabled={saving}
             onChange={(event) => setAccountKind(event.target.value as "manual" | "import")}
           >
-            <option value="manual">Manual trades</option>
-            <option value="import">File import</option>
+            <option value="manual">手动交易</option>
+            <option value="import">文件导入</option>
           </select>
         </div>
       )}
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="space-y-1">
-          <Label htmlFor={`${fieldId}-name`}>Account name</Label>
+          <Label htmlFor={`${fieldId}-name`}>账户名称</Label>
           <Input
             id={`${fieldId}-name`}
             autoFocus
@@ -100,11 +100,11 @@ export function AccountCreateForm({
             value={name}
             onChange={(event) => setName(event.target.value)}
             disabled={saving}
-            placeholder="Trading test account"
+            placeholder={"交易测试账户"}
           />
         </div>
         <div className="space-y-1">
-          <Label htmlFor={`${fieldId}-currency`}>Currency</Label>
+          <Label htmlFor={`${fieldId}-currency`}>币种</Label>
           <CurrencyPicker
             id={`${fieldId}-currency`}
             value={currency}
@@ -113,7 +113,7 @@ export function AccountCreateForm({
           />
         </div>
         <div className="space-y-1">
-          <Label htmlFor={`${fieldId}-balance`}>Starting balance</Label>
+          <Label htmlFor={`${fieldId}-balance`}>初始资金</Label>
           <Input
             id={`${fieldId}-balance`}
             required
@@ -142,7 +142,7 @@ export function AccountCreateForm({
           Number(balance) < 0
         }
       >
-        {saving ? "Creating…" : "Create account"}
+        {saving ? "创建中…" : "创建账户"}
       </Button>
     </form>
   );

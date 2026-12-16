@@ -1,9 +1,12 @@
 "use client";
 
-import dynamic from "next/dynamic";
-import Link from "next/link";
+import { lazyComponent as dynamic } from "@/lib/router";
+import { Link } from "@/lib/router";
 import { useMemo, useState } from "react";
-import { MIN_TREND_POINTS, type PerformanceTrendsResponse } from "@/lib/performance-trends";
+import {
+  MIN_TREND_POINTS,
+  type PerformanceTrendsResponse,
+} from "@fupanbook/shared/performance-trends";
 import { useApi } from "@/lib/use-api";
 import { fmtPercent } from "@/lib/utils";
 import { Pnl } from "./pnl";
@@ -15,7 +18,7 @@ const RollingTradeChart = dynamic(
   () => import("./charts/rolling-trade-chart").then((module) => module.RollingTradeChart),
   {
     loading: () => (
-      <div role="status" aria-label="Loading trend chart">
+      <div role="status" aria-label={"正在加载趋势图"}>
         <Skeleton className="h-60" />
       </div>
     ),
@@ -39,11 +42,7 @@ export function PerformanceTrendsReport({ query }: { query: string }) {
   );
   if (loading)
     return (
-      <div
-        role="status"
-        aria-label="Loading performance trends"
-        className="grid gap-3 md:grid-cols-2"
-      >
+      <div role="status" aria-label={"正在加载表现趋势"} className="grid gap-3 md:grid-cols-2">
         <Skeleton className="h-80" />
         <Skeleton className="h-80" />
       </div>
@@ -51,9 +50,9 @@ export function PerformanceTrendsReport({ query }: { query: string }) {
   if (error || !data)
     return (
       <div role="alert" className="rounded-xl border p-5">
-        <p className="text-sm text-destructive">{error ?? "Unable to load performance trends."}</p>
+        <p className="text-sm text-destructive">{error ?? "无法加载表现趋势。"}</p>
         <Button onClick={refresh} variant="outline" size="sm" className="mt-3">
-          Try again
+          重试
         </Button>
       </div>
     );
@@ -70,20 +69,19 @@ export function PerformanceTrendsReport({ query }: { query: string }) {
     >
       <div>
         <h2 id="performance-trends-title" className="text-lg font-semibold">
-          Performance trends
+          表现趋势
         </h2>
         <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-          {trends.count} closed trades · Active account and filters · Closing order · {timeZone}
+          {trends.count} 笔已平仓交易 · 当前账户和筛选 · 按平仓顺序 · {timeZone}
           {monetary && trends.count > 0 ? ` · ${currency}` : ""}
         </p>
       </div>
       {trends.count === 0 ? (
         <Card>
           <CardContent className="py-10 text-center">
-            <h3 className="font-medium">No closed trades in this selection</h3>
+            <h3 className="font-medium">当前选择中没有已平仓交易</h3>
             <p className="mt-2 text-sm text-muted-foreground">
-              Change the date range or filters to explore your trading history. Open positions are
-              excluded.
+              修改日期范围或筛选来查看交易历史，持仓中的交易不计入。
             </p>
           </CardContent>
         </Card>
@@ -94,9 +92,8 @@ export function PerformanceTrendsReport({ query }: { query: string }) {
               role="note"
               className="rounded-xl border bg-muted/30 p-4 text-sm text-muted-foreground"
             >
-              These trades use different currencies ({currencies.join(", ")}). Win rate is
-              available; select accounts with one currency to compare P&L and largest trades. No
-              currency conversion is applied.
+              这些交易使用不同币种（{currencies.join(", ")}
+              ）。可以查看胜率；选择单一币种的账户才能比较盈亏和最大单笔，不做货币换算。
             </p>
           )}
           <div className={`grid items-start gap-3 ${monetary ? "lg:grid-cols-2" : ""}`}>
@@ -106,16 +103,16 @@ export function PerformanceTrendsReport({ query }: { query: string }) {
               return (
                 <Card key={metric} className="min-w-0 overflow-hidden">
                   <CardHeader>
-                    <CardTitle>{rate ? "Win-rate trend" : "Average trade P&L trend"}</CardTitle>
+                    <CardTitle>{rate ? "胜率趋势" : "平均单笔盈亏趋势"}</CardTitle>
                     <p className="text-xs text-muted-foreground">
-                      Last 20 closed trades at each point
-                      {rate ? " · Breakevens included" : " · After fees"}
+                      每个点为最近 20 笔已平仓交易
+                      {rate ? "· 含保本交易" : "· 扣除手续费"}
                     </p>
                   </CardHeader>
                   <CardContent className="space-y-4">
                     <div className="flex flex-wrap items-end justify-between gap-3">
                       <div>
-                        <p className="text-xs text-muted-foreground">Latest full window</p>
+                        <p className="text-xs text-muted-foreground">最新完整窗口</p>
                         <p className="mt-1 text-2xl font-semibold tabular-nums">
                           {latest ? (
                             rate ? (
@@ -129,7 +126,7 @@ export function PerformanceTrendsReport({ query }: { query: string }) {
                         </p>
                       </div>
                       <div className="text-right text-xs text-muted-foreground">
-                        <p>Selected-period {rate ? "win rate" : "average"}</p>
+                        <p>所选期间 {rate ? "胜率" : "平均"}</p>
                         <p className="mt-1 text-sm tabular-nums">
                           {rate ? (
                             fmtPercent(reference, 1)
@@ -149,15 +146,14 @@ export function PerformanceTrendsReport({ query }: { query: string }) {
                           timeZone={timeZone}
                         />
                         <p className="text-xs text-muted-foreground">
-                          Closed-trade sequence · Dashed line: selected-period{" "}
-                          {rate ? "win rate" : "average"}
+                          已平仓交易顺序 · 虚线：所选期间 {rate ? "胜率" : "平均"}
                         </p>
                       </>
                     ) : (
                       <div className="rounded-lg bg-muted/30 px-4 py-6 text-sm leading-relaxed text-muted-foreground">
                         {!latest
-                          ? `${20 - trends.count} more closed ${20 - trends.count === 1 ? "trade is" : "trades are"} needed for the first full 20-trade window.`
-                          : `Latest window available. A line chart appears at 27 closed trades, when there are 8 full windows to compare.`}
+                          ? `还需要 ${20 - trends.count} 笔已平仓${20 - trends.count === 1 ? "trade is" : "trades are"}才能形成第一个完整的 20 笔窗口。`
+                          : "已有最新窗口。达到 27 笔已平仓交易（有 8 个完整窗口可比较）时会显示折线图。"}
                       </div>
                     )}
                   </CardContent>
@@ -168,17 +164,16 @@ export function PerformanceTrendsReport({ query }: { query: string }) {
           {monetary && (
             <Card className="min-w-0">
               <CardHeader>
-                <CardTitle>Largest winning and losing trade</CardTitle>
+                <CardTitle>最大盈利与最大亏损交易</CardTitle>
                 <p className="text-xs text-muted-foreground">
-                  Individual closed trades, after fees—not daily totals. Uses your journal’s
-                  win/loss classification.
+                  单笔已平仓交易（扣除手续费），不是每日合计。使用你日志中的盈亏分类规则。
                 </p>
               </CardHeader>
               <CardContent className="grid gap-4 sm:grid-cols-2">
                 {(
                   [
-                    ["Largest winner", trends.largestWin],
-                    ["Largest loser", trends.largestLoss],
+                    ["最大盈利", trends.largestWin],
+                    ["最大亏损", trends.largestLoss],
                   ] as const
                 ).map(([label, trade]) => (
                   <div key={label} className="min-w-0 rounded-lg border p-4">
@@ -202,8 +197,7 @@ export function PerformanceTrendsReport({ query }: { query: string }) {
                       </>
                     ) : (
                       <p className="mt-3 text-sm text-muted-foreground">
-                        No {label === "Largest winner" ? "winning" : "losing"} trades in this
-                        selection.
+                        否 {label === "最大盈利" ? "盈利" : "亏损"} 笔交易在当前选择中。
                       </p>
                     )}
                   </div>
@@ -217,25 +211,25 @@ export function PerformanceTrendsReport({ query }: { query: string }) {
               onToggle={(event) => setTableOpen(event.currentTarget.open)}
             >
               <summary className="cursor-pointer rounded-xl px-4 py-3 text-sm font-medium">
-                Explore window values and trades
+                查看窗口数值和交易
               </summary>
               {tableOpen && (
                 <div className="max-h-72 overflow-auto px-4 pb-4">
                   <table className="w-full text-left text-xs">
                     <caption className="pb-3 text-left text-muted-foreground">
-                      Each row covers 20 trades ending at the linked trade. Dates use {timeZone}.
+                      每行覆盖截至所链接交易的 20 笔交易。日期使用 {timeZone}.
                     </caption>
                     <thead>
                       <tr className="border-b">
                         <th scope="col" className="py-2 pr-3">
-                          Window / closing trade
+                          窗口 / 平仓交易
                         </th>
                         <th scope="col" className="px-2 text-right">
-                          Win rate
+                          胜率
                         </th>
                         {monetary && (
                           <th scope="col" className="pl-2 text-right">
-                            Avg net P&L
+                            平均净盈亏
                           </th>
                         )}
                       </tr>
@@ -271,9 +265,7 @@ export function PerformanceTrendsReport({ query }: { query: string }) {
             </details>
           )}
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Only trades within your selection are used; earlier trades are not borrowed to fill a
-            window. Rolling windows overlap and describe recent results—not a forecast. Small
-            samples can change sharply.
+            只使用当前选择内的交易，不会借用更早的交易来补齐窗口。滚动窗口相互重叠，反映的是近期结果而不是预测。样本较少时数值可能大幅波动。
           </p>
         </>
       )}

@@ -5,8 +5,8 @@ import {
   normalizeArrangement,
   readDashboardPreferences,
   visibleCardIds,
-} from "../src/lib/dashboard-layout";
-import { isInsideDashboardReorderZone } from "../src/lib/dashboard-drag";
+} from "@/lib/dashboard-layout";
+import { isInsideDashboardReorderZone } from "@/lib/dashboard-drag";
 
 describe("dashboard drag stability", () => {
   const rect = { left: 100, right: 300, top: 200, bottom: 400, width: 200, height: 200 };

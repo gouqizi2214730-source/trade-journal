@@ -2,9 +2,9 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { HistoricalReplay } from "../src/components/trade-market-data";
-import { TooltipProvider } from "../src/components/ui/tooltip";
-import type { TradeMarketResult } from "../src/lib/market-data";
+import { HistoricalReplay } from "@/components/trade-market-data";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import type { TradeMarketResult } from "@fupanbook/shared/market-data";
 
 const renderer = vi.hoisted(() => ({
   create: vi.fn(),
@@ -101,21 +101,21 @@ it.each([false, true])(
       renderer.register.mock.calls[0]![0].type,
     );
 
-    await click("Restart replay");
+    await click("重新回放");
     expect(instance.setMarket).toHaveBeenLastCalledWith({ data: history.bars.slice(0, 1) });
-    await click("Next candle");
+    await click("下一根 K 线");
     expect(instance.setMarket).toHaveBeenLastCalledWith({ data: history.bars.slice(0, 2) });
-    await click("Previous candle");
+    await click("上一根 K 线");
     expect(instance.setMarket).toHaveBeenLastCalledWith({ data: history.bars.slice(0, 1) });
 
     vi.useFakeTimers();
-    await click("Play");
+    await click("播放");
     await act(async () => vi.advanceTimersByTime(250));
     expect(instance.setMarket).toHaveBeenLastCalledWith({ data: history.bars.slice(0, 2) });
-    await click("Pause");
+    await click("暂停");
     await act(async () => vi.advanceTimersByTime(500));
     expect(instance.setMarket).toHaveBeenLastCalledWith({ data: history.bars.slice(0, 2) });
-    await click("Show all candles");
+    await click("显示全部 K 线");
     expect(instance.setMarket).toHaveBeenLastCalledWith({ data: history.bars });
     expect(container.querySelector('[role="alert"]')).toBeNull();
   },

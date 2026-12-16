@@ -1,15 +1,15 @@
-import Link from "next/link";
+import { Link } from "@/lib/router";
 import { TriangleAlert } from "lucide-react";
-import type { CurrencyScope } from "@/lib/currencies";
+import type { CurrencyScope } from "@fupanbook/shared/currencies";
 import { Button } from "@/components/ui/button";
 
 export function CurrencyNotice({ scope }: { scope: CurrencyScope }) {
   if (scope.converted)
     return (
       <p className="px-4 py-2 text-xs text-muted-foreground">
-        Trading P&amp;L in {scope.currency} · saved baseline conversion rates.{" "}
+        交易盈亏，币种： {scope.currency} · 使用已保存的基准汇率。{" "}
         <Link className="underline" href="/settings#currency-conversion">
-          Edit rates
+          编辑汇率
         </Link>
       </p>
     );
@@ -26,17 +26,17 @@ export function CurrencyNotice({ scope }: { scope: CurrencyScope }) {
         />
         <div className="space-y-1">
           <p className="font-semibold text-amber-950 dark:text-amber-100">
-            Set up conversion to see your combined dashboard
+            设置货币换算后才能查看合并仪表盘
           </p>
           <p className="text-sm text-amber-900 dark:text-amber-200">
             {scope.missingCurrencies.length
-              ? `Save conversion rates for ${scope.missingCurrencies.join(", ")} to use the reporting currency. Amounts below remain in their original currencies.`
-              : `These accounts use ${scope.sourceCurrencies.join(", ")}. Set your conversion rates to combine their performance.`}
+              ? `保存 ${scope.missingCurrencies.join(", ")} 的汇率后才能使用报告币种。下方金额仍为原币种。`
+              : `这些账户使用 ${scope.sourceCurrencies.join(", ")}。设置汇率后即可合并它们的表现。`}
           </p>
         </div>
       </div>
       <Button asChild className="shrink-0 self-start lg:self-auto">
-        <Link href="/settings#currency-conversion">Set up currency conversion</Link>
+        <Link href="/settings#currency-conversion">设置货币换算</Link>
       </Button>
     </div>
   );

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { privacyPreference } from "../src/lib/privacy-preference";
+import { privacyPreference } from "@/lib/privacy-preference";
 
 describe("global privacy preference", () => {
   it("carries forward the dashboard setting before the first global toggle", () => {

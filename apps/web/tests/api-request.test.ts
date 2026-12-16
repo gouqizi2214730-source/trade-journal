@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { acquireJson } from "../src/lib/api-request";
+import { acquireJson } from "@/lib/api-request";
 
 afterEach(() => vi.unstubAllGlobals());
 

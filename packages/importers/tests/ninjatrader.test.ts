@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { buildRoundTrips } from "@luxalgo/journal-core";
+import { buildRoundTrips } from "@fupanbook/core";
 import { parseAuto } from "../src/detect";
 
 // Reporter-provided, anonymized fixture from LuxAlgo/trade-journal issue #10:

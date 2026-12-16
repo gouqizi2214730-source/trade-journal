@@ -6,13 +6,13 @@ import {
   matchesFilters,
   type AnnotatedTrade,
   type DayStats,
-} from "@luxalgo/journal-core";
+} from "@fupanbook/core";
 import {
   calendarInsights,
   calendarRunningPnl,
   calendarScope,
   calendarTradeHref,
-} from "../src/lib/calendar-insights";
+} from "@fupanbook/shared/calendar-insights";
 
 describe("calendar running P&L", () => {
   it("orders closes, resets at the journal's midnight, and excludes open positions", () => {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { parseJournalDefaults } from "../src/lib/journal-defaults";
+import { parseJournalDefaults } from "@fupanbook/shared/journal-defaults";
 
 const knows = (id: string) => id === "acct";
 const valid = {

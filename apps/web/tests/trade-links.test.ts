@@ -7,7 +7,7 @@ import {
   tradeMarkdownLink,
   tradePath,
   tradeKeyFromSegment,
-} from "../src/lib/trade-links";
+} from "@fupanbook/shared/trade-links";
 
 describe("exact trade links", () => {
   it("accepts encoded client navigation and decoded reload params without decoding a literal percent twice", () => {

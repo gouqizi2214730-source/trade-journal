@@ -12,7 +12,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import type { CalendarInsights } from "@/lib/calendar-insights";
+import type { CalendarInsights } from "@fupanbook/shared/calendar-insights";
 import { fmtMoney } from "@/lib/utils";
 import { usePrivacy } from "../privacy";
 import { ChartFrame } from "./chart-frame";
@@ -34,7 +34,7 @@ export function CalendarDailyChart({
     <ChartFrame height={240}>
       <ResponsiveContainer width="100%" height="100%">
         <ComposedChart
-          aria-label="Daily net profit and loss. Exact values and trade links are available in the table below."
+          aria-label={"每日净盈亏。精确数值和交易链接见下表。"}
           data={data}
           margin={{ top: 12, right: 8, bottom: 4, left: 0 }}
           onClick={(state) => {

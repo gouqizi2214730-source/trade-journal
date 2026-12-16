@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildRoundTrips } from "@luxalgo/journal-core";
+import { buildRoundTrips } from "@fupanbook/core";
 import { detectFormat, parseAuto } from "../src/detect";
 import { parseWithMapping, readHeaders } from "../src/formats/generic";
 import { parseMoney } from "../src/numbers";

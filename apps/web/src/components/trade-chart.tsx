@@ -57,20 +57,19 @@ export function TradeChart(props: {
     }));
   return (
     <figure className="rounded-lg border bg-card p-4">
-      <p className="mb-2 text-sm font-medium">Execution price change (%)</p>
+      <p className="mb-2 text-sm font-medium">成交价变化（%）</p>
       {props.trade.avgEntry !== 0 && data.length ? (
         <EquityArea
           data={data}
           height={props.height ?? 340}
           valueFormat="percent"
-          valueLabel="Price change from average entry"
+          valueLabel={"相对平均入场价的价格变化"}
         />
       ) : (
-        <p className="text-sm text-muted-foreground">No execution prices available.</p>
+        <p className="text-sm text-muted-foreground">没有可用的成交价格。</p>
       )}
       <figcaption className="mt-2 text-xs text-muted-foreground">
-        Recorded fills as a percentage of average entry. Privacy mode keeps prices and monetary P&L
-        hidden.
+        已记录成交相对平均入场价的百分比。隐私模式下价格和盈亏金额保持隐藏。
       </figcaption>
     </figure>
   );
@@ -118,7 +117,7 @@ function PriceChart({
       const type = `journal-trade-${trade.key.replace(/[^a-zA-Z0-9]/g, "-")}`;
       registerNativeIndicator({
         type,
-        title: "Trade",
+        title: "交易",
         shortTitle: trade.symbol,
         paneHint: "price",
         overlay: true,
@@ -253,8 +252,8 @@ function PriceChart({
     <figure>
       <div ref={hostRef} style={{ height }} className="overflow-hidden rounded-lg border" />
       <figcaption className="mt-1.5 px-1 text-xs text-muted-foreground">
-        Price path from recorded fills. To view market candles, choose a data source and load
-        history in Market data &amp; replay.
+        根据已记录成交绘制的价格路径。要查看行情 K
+        线，请在「行情数据与回放」中选择数据源并加载历史数据。
       </figcaption>
     </figure>
   );

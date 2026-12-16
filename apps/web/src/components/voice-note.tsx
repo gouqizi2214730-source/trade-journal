@@ -40,9 +40,7 @@ export function VoiceNote({
     };
     const Constructor = speechWindow.SpeechRecognition ?? speechWindow.webkitSpeechRecognition;
     if (!Constructor) {
-      showError(
-        "This browser does not support speech recognition. Open the journal in Chrome, or use keyboard dictation below.",
-      );
+      showError("此浏览器不支持语音识别。请在 Chrome 中打开日志，或使用下方的键盘听写。");
       return;
     }
     try {
@@ -76,19 +74,15 @@ export function VoiceNote({
             size="sm"
             onClick={toggle}
             aria-pressed={state !== "idle"}
-            title={state === "idle" ? "Dictate your note" : "Stop dictation"}
+            title={state === "idle" ? "语音输入笔记" : "停止听写"}
           >
             {state === "idle" ? <Mic /> : <MicOff />}
-            {state === "starting"
-              ? "Starting…"
-              : state === "listening"
-                ? "Listening · Stop"
-                : "Dictate"}
+            {state === "starting" ? "启动中…" : state === "listening" ? "正在聆听 · 停止" : "听写"}
           </Button>
         </Popover.Anchor>
         <Popover.Portal>
           <Popover.Content
-            aria-label="Dictation help"
+            aria-label={"听写帮助"}
             align="end"
             sideOffset={8}
             collisionPadding={12}
@@ -102,9 +96,8 @@ export function VoiceNote({
           >
             <p role="alert">{error}</p>
             <p className="text-muted-foreground">
-              Keyboard dictation types directly into your note. Use your keyboard’s microphone key
-              or your system’s dictation shortcut. On Mac, enable Dictation in System Settings →
-              Keyboard.
+              键盘听写会直接输入到笔记中。使用键盘上的麦克风键或系统的听写快捷键。Windows 可按 Win +
+              H；Mac 请在 系统设置 → 键盘 中启用听写。
             </p>
             <div className="flex flex-wrap gap-2">
               <Button
@@ -117,17 +110,17 @@ export function VoiceNote({
                   onPrepare();
                 }}
               >
-                Use keyboard dictation
+                使用键盘听写
               </Button>
               <Button type="button" size="sm" variant="ghost" onClick={() => setError("")}>
-                Dismiss
+                关闭
               </Button>
             </div>
           </Popover.Content>
         </Popover.Portal>
         {keyboardHint && (
           <span role="status" className="sr-only">
-            Note ready. Press your keyboard’s microphone key or dictation shortcut to speak.
+            笔记已就绪。按键盘上的麦克风键或听写快捷键开始说话。
           </span>
         )}
       </div>

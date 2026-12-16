@@ -6,9 +6,9 @@ import {
   type Resolution,
   type MarketConnection,
   type TradeMarketResult,
-} from "@/lib/market-data";
-import type { TradePoint } from "@/lib/trade-explorer";
-import { providerInfo } from "@/lib/market-providers";
+} from "@fupanbook/shared/market-data";
+import type { TradePoint } from "@fupanbook/shared/trade-explorer";
+import { providerInfo } from "@fupanbook/shared/market-providers";
 import { useApi } from "@/lib/use-api";
 import { Button } from "./ui/button";
 import { OptionSelect } from "./ui/option-select";
@@ -49,7 +49,7 @@ export function ReportMarketEstimates({
     try {
       for (const point of missing) {
         if (request.signal.aborted) break;
-        setStatus(`Calculating ${completed + 1} of ${missing.length} · ${point.symbol}`);
+        setStatus(`正在计算第 ${completed + 1} / ${missing.length} 笔 · ${point.symbol}`);
         try {
           const response = await fetch(`/api/trades/${encodeURIComponent(point.key)}/market-data`, {
             method: "POST",
@@ -65,9 +65,9 @@ export function ReportMarketEstimates({
             signal: request.signal,
           });
           const body = (await response.json()) as TradeMarketResult & { error?: string };
-          if (!response.ok) throw new Error(body.error ?? "History request failed.");
+          if (!response.ok) throw new Error(body.error ?? "历史数据请求失败。");
           if (body.estimate.mae === null || body.estimate.mfe === null)
-            throw new Error(body.estimate.warnings[0] ?? "Estimate unavailable.");
+            throw new Error(body.estimate.warnings[0] ?? "无法估算。");
           saved++;
           consecutiveFailures = 0;
         } catch (cause) {
@@ -86,7 +86,7 @@ export function ReportMarketEstimates({
     } finally {
       setBusy(false);
       setStatus(
-        `${request.signal.aborted ? "Stopped. " : ""}${saved} estimates saved · ${failed} unavailable · ${missing.length - completed} not processed.`,
+        `已保存 ${request.signal.aborted ? "Stopped. " : ""}${saved} 条估算 · ${failed} 条无法估算 · ${missing.length - completed} 条未处理。`,
       );
       onComplete();
     }
@@ -94,26 +94,26 @@ export function ReportMarketEstimates({
   return (
     <div className="space-y-3 rounded-xl border bg-card p-4">
       <div>
-        <h3 className="text-sm font-medium">MAE & MFE estimates</h3>
+        <h3 className="text-sm font-medium">MAE 与 MFE 估算</h3>
         <p className="mt-1 text-xs text-muted-foreground">
-          {points.length - missing.length} of {points.length} closed trades have saved estimates.
-          Estimated gross excursions exclude fees; MAE is shown as a positive adverse amount.
-          Missing values are excluded from plots, never counted as zero.
+          {points.length - missing.length} / {points.length}{" "}
+          笔已平仓交易已有保存的估算。估算的毛波动不含手续费；MAE
+          以正数表示不利幅度。缺失值不绘制，也绝不当作零。
         </p>
       </div>
       {missing.length > 0 && (
         <details>
-          <summary className="cursor-pointer text-sm">Calculate missing estimates</summary>
+          <summary className="cursor-pointer text-sm">计算缺失的估算</summary>
           <div className="mt-3 space-y-3">
             <p className="text-xs text-muted-foreground">
-              Loads {resolution} candles for this selection using each trade’s recorded symbol. This
-              uses your provider allowance and may take several minutes. For custom symbols or a
-              specific CSV dataset, load and save estimates from the individual trade.
+              加载 {resolution} 根 K
+              线，按每笔交易记录的代码获取。这会消耗你的服务商额度，可能需要几分钟。自定义代码或指定
+              CSV 数据集请在单笔交易中加载并保存估算。
             </p>
             {available.length ? (
               <>
                 <OptionSelect
-                  aria-label="Estimate data provider"
+                  aria-label={"估算数据源"}
                   value={provider}
                   disabled={busy}
                   onValueChange={(value) => {
@@ -123,7 +123,7 @@ export function ReportMarketEstimates({
                   }}
                 >
                   <option value="" disabled>
-                    Choose a data source
+                    选择数据源
                   </option>
                   {available.map((item) => (
                     <option key={item.id} value={item.id}>
@@ -132,7 +132,7 @@ export function ReportMarketEstimates({
                   ))}
                 </OptionSelect>
                 <OptionSelect
-                  aria-label="Estimate candle resolution"
+                  aria-label={"估算 K 线周期"}
                   disabled={busy}
                   value={resolution}
                   onValueChange={(value) => setResolution(value as Resolution)}
@@ -145,7 +145,7 @@ export function ReportMarketEstimates({
                 </OptionSelect>
                 {info?.datasets && (
                   <OptionSelect
-                    aria-label="Estimate dataset"
+                    aria-label={"估算数据集"}
                     value={dataset}
                     disabled={busy}
                     onValueChange={(value) => {
@@ -168,12 +168,12 @@ export function ReportMarketEstimates({
                     disabled={busy || currencies.length !== 1}
                     onChange={(event) => setConfirmed(event.target.checked)}
                   />
-                  I confirm these symbols, price adjustments and quote currencies match the fills
-                  and account currency ({currencies.join(", ") || "none"}).
+                  我确认这些代码、价格复权方式和计价货币与成交及账户币种一致（
+                  {currencies.join(", ") || "none"}).
                 </label>
                 {currencies.length > 1 && (
                   <p className="text-xs text-muted-foreground">
-                    Select accounts with one currency to calculate estimates together.
+                    请选择单一币种的账户以一起计算估算。
                   </p>
                 )}
                 <Button
@@ -186,12 +186,12 @@ export function ReportMarketEstimates({
                   }
                   onClick={() => void calculate()}
                 >
-                  Calculate {missing.length} missing estimates
+                  计算 {missing.length} 条缺失估算
                 </Button>
               </>
             ) : (
               <a className="text-sm underline" href="/settings#market-data">
-                Connect a market data provider in Settings
+                请在设置中连接行情数据源
               </a>
             )}
           </div>
@@ -199,7 +199,7 @@ export function ReportMarketEstimates({
       )}
       {busy && (
         <Button variant="outline" onClick={() => controller.current?.abort()}>
-          Stop calculation
+          停止计算
         </Button>
       )}
       {status && (

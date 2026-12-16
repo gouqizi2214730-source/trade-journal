@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>复盘本</title>
+    <meta
+      name="description"
+      content="复盘本（FupanBook）— 本地优先的交易复盘与券商同步系统，支持 Exness、Bybit、长桥及多券商同步、K 线回放、入场位置标注与 AI 复盘。"
+    />
+    <script>
+      (() => {
+        let theme = "dark";
+        try {
+          theme = localStorage.getItem("journal-theme") === "light" ? "light" : "dark";
+        } catch {}
+        document.documentElement.classList.toggle("dark", theme === "dark");
+      })();
+    </script>
+  </head>
+  <body class="min-h-screen font-sans antialiased">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

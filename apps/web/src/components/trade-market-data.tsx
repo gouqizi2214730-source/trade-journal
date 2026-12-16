@@ -9,10 +9,10 @@ import {
   type ExcursionEstimate,
   type Resolution,
   type TradeMarketResult,
-} from "@/lib/market-data";
-import { providerInfo } from "@/lib/market-providers";
-import type { MarketCsvDataset } from "@/lib/market-csv";
-import { replayFrame } from "@/lib/trade-replay";
+} from "@fupanbook/shared/market-data";
+import { providerInfo } from "@fupanbook/shared/market-providers";
+import type { MarketCsvDataset } from "@fupanbook/shared/market-csv";
+import { replayFrame } from "@fupanbook/shared/trade-replay";
 import { useApi } from "@/lib/use-api";
 import { fmtMoney } from "@/lib/utils";
 import { TradeChart, type ChartExecution, type ChartTrade } from "./trade-chart";
@@ -27,7 +27,7 @@ export function TradeMarketData({
   trade,
   executions,
 }: {
-  trade: ChartTrade & { currency: string };
+  trade: ChartTrade & { currency: string; broker?: string | null };
   executions: ChartExecution[];
 }) {
   const privacy = usePrivacy();
@@ -37,8 +37,22 @@ export function TradeMarketData({
   const { data: connections, error: connectionError } = useApi<{ connections: MarketConnection[] }>(
     "/api/market-data/connections",
   );
-  const available = connections?.connections.filter((connection) => connection.configured) ?? [];
+  const available = useMemo(
+    () => connections?.connections.filter((connection) => connection.configured) ?? [],
+    [connections],
+  );
+  const preferredProvider =
+    trade.broker === "exness"
+      ? "exness"
+      : trade.broker === "bybit" || /(USDT|USDC|PERP)(\.SPOT)?$/.test(trade.symbol)
+        ? "bybit"
+        : "";
   const [provider, setProvider] = useState("");
+  useEffect(() => {
+    if (!provider && preferredProvider && available.some((item) => item.id === preferredProvider)) {
+      setProvider(preferredProvider);
+    }
+  }, [available, preferredProvider, provider]);
   const [symbol, setSymbol] = useState(trade.symbol);
   const [dataset, setDataset] = useState("");
   const [resolution, setResolution] = useState<Resolution>("1m");
@@ -80,14 +94,14 @@ export function TradeMarketData({
         signal: request.signal,
       });
       const body = await response.json();
-      if (!response.ok) throw new Error(body.error ?? "History request failed.");
+      if (!response.ok) throw new Error(body.error ?? "历史数据请求失败。");
       if (!request.signal.aborted) {
         setResult(body);
         refreshSaved();
       }
     } catch (cause) {
       if (!request.signal.aborted)
-        setError(cause instanceof Error ? cause.message : "History request failed.");
+        setError(cause instanceof Error ? cause.message : "历史数据请求失败。");
     } finally {
       if (!request.signal.aborted) setBusy(false);
     }
@@ -96,12 +110,11 @@ export function TradeMarketData({
     <div className="space-y-3">
       <Card>
         <CardHeader>
-          <CardTitle>Market data & replay</CardTitle>
+          <CardTitle>行情数据与回放</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           <p className="text-sm text-muted-foreground">
-            Load candles for this trade to use replay. Enable the checkbox to also calculate and
-            save monetary MAE/MFE estimates for Reports.
+            为这笔交易加载 K 线后即可回放。勾选复选框可同时计算并保存 MAE/MFE 金额估算，供报告使用。
           </p>
           {connectionError && (
             <p role="alert" className="text-sm text-destructive">
@@ -111,19 +124,19 @@ export function TradeMarketData({
           {!available.length && (
             <p className="text-sm text-muted-foreground">
               <a className="underline" href="/settings#market-data">
-                Connect a market data provider in Settings
+                请在设置中连接行情数据源
               </a>{" "}
-              to use historical replay and estimates.
+              才能使用历史回放和估算。
             </p>
           )}
           {!trade.closedAt ? (
-            <p className="text-sm text-muted-foreground">Available after this trade closes.</p>
+            <p className="text-sm text-muted-foreground">这笔交易平仓后可用。</p>
           ) : (
             available.length > 0 && (
               <>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="space-y-1">
-                    <Label htmlFor="market-provider">Data provider</Label>
+                    <Label htmlFor="market-provider">数据源</Label>
                     <OptionSelect
                       id="market-provider"
                       value={provider}
@@ -135,7 +148,7 @@ export function TradeMarketData({
                       }}
                     >
                       <option value="" disabled>
-                        Choose a data source
+                        选择数据源
                       </option>
                       {available.map((item) => (
                         <option key={item.id} value={item.id}>
@@ -145,7 +158,7 @@ export function TradeMarketData({
                     </OptionSelect>
                   </div>
                   <div className="space-y-1">
-                    <Label htmlFor="market-symbol">Provider symbol</Label>
+                    <Label htmlFor="market-symbol">数据源代码</Label>
                     <Input
                       id="market-symbol"
                       value={symbol}
@@ -157,7 +170,7 @@ export function TradeMarketData({
                     />
                   </div>
                   <div className="space-y-1">
-                    <Label htmlFor="market-resolution">Candle resolution</Label>
+                    <Label htmlFor="market-resolution">K 线周期</Label>
                     <OptionSelect
                       id="market-resolution"
                       value={resolution}
@@ -177,7 +190,7 @@ export function TradeMarketData({
                     info?.mode === "csv" ||
                     info?.id === "london-strategic-edge") && (
                     <div className="space-y-1">
-                      <Label htmlFor="market-dataset">Data feed / dataset</Label>
+                      <Label htmlFor="market-dataset">数据源 / 数据集</Label>
                       {info?.datasets || info?.mode === "csv" ? (
                         <OptionSelect
                           id="market-dataset"
@@ -190,7 +203,7 @@ export function TradeMarketData({
                         >
                           {(
                             info.datasets ?? [
-                              { value: "", label: "Automatic matching file" },
+                              { value: "", label: "自动匹配文件" },
                               ...(csv?.datasets ?? []).map((item) => ({
                                 value: item.id,
                                 label: `${item.name} · ${item.symbol} · ${item.resolution}`,
@@ -206,7 +219,7 @@ export function TradeMarketData({
                         <Input
                           id="market-dataset"
                           value={dataset}
-                          placeholder="Leave blank for automatic selection"
+                          placeholder={"留空则自动选择"}
                           onChange={(event) => {
                             invalidate();
                             setDataset(event.target.value);
@@ -218,8 +231,7 @@ export function TradeMarketData({
                   )}
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  {info?.description} {info?.symbolHint} Option contract history is not supported
-                  yet.
+                  {info?.description} {info?.symbolHint} 暂不支持期权合约历史。
                 </p>
                 <label className="flex items-start gap-2 text-xs text-muted-foreground">
                   <input
@@ -232,15 +244,14 @@ export function TradeMarketData({
                     }}
                   />
                   <span>
-                    Calculate and save MAE/MFE estimates for Reports. I confirm that this
-                    instrument, price adjustments and quote currency match my fills and account (
+                    计算并保存 MAE/MFE
+                    估算供报告使用。我确认该品种、价格复权方式和计价货币与我的成交及账户一致（
                     {trade.currency}).
                   </span>
                 </label>
                 <p className="text-xs text-muted-foreground">
-                  Unchecked: load candles and replay only. Checked: also calculate monetary
-                  estimates and save valid results to Reports. Missing or mismatched data stays
-                  unavailable.
+                  不勾选：只加载 K
+                  线并回放。勾选：同时计算金额估算，并把有效结果保存到报告。缺失或不匹配的数据保持不可用。
                 </p>
                 <div className="flex flex-wrap gap-2">
                   <Button
@@ -253,19 +264,19 @@ export function TradeMarketData({
                     onClick={() => void load()}
                   >
                     {busy
-                      ? "Loading history…"
+                      ? "正在加载历史数据…"
                       : confirmed
-                        ? "Load data & save estimates"
-                        : "Load candles & replay"}
+                        ? "加载数据并保存估算"
+                        : "加载 K 线并回放"}
                   </Button>
                   {busy && (
                     <Button variant="outline" onClick={invalidate}>
-                      Cancel
+                      取消
                     </Button>
                   )}
                   {result && (
                     <Button variant="outline" onClick={invalidate}>
-                      Show original chart
+                      显示原始图表
                     </Button>
                   )}
                 </div>
@@ -281,8 +292,7 @@ export function TradeMarketData({
       </Card>
       {!result && saved?.saved && (
         <p className="text-xs text-muted-foreground">
-          Previously saved MAE/MFE estimates are shown below. Loading candles without the checkbox
-          keeps those saved estimates; it does not calculate new ones.
+          下方显示之前保存的 MAE/MFE 估算。不勾选复选框加载 K 线会保留已保存的估算，不会重新计算。
         </p>
       )}
       {result && result.bars.length > 0 ? (
@@ -296,47 +306,44 @@ export function TradeMarketData({
         <>
           <div
             className="grid gap-3 rounded-lg border bg-card p-3 sm:grid-cols-3"
-            aria-label="Market data feature status"
+            aria-label={"行情数据功能状态"}
           >
             <div>
-              <p className="text-xs text-muted-foreground">Estimated MAE</p>
+              <p className="text-xs text-muted-foreground">估算 MAE（最大不利偏移）</p>
               <p className="text-sm">
                 {busy
-                  ? "Loading candles…"
+                  ? "正在加载 K 线…"
                   : error
-                    ? "Data request failed"
+                    ? "数据请求失败"
                     : saved?.saved
                       ? privacy
                         ? "••••"
                         : fmtMoney(saved.saved.estimate.mae!, trade.currency)
-                      : "Load market data to calculate"}
+                      : "加载行情数据后才能计算"}
               </p>
             </div>
             <div>
-              <p className="text-xs text-muted-foreground">Estimated MFE</p>
+              <p className="text-xs text-muted-foreground">估算 MFE（最大有利偏移）</p>
               <p className="text-sm">
                 {busy
-                  ? "Loading candles…"
+                  ? "正在加载 K 线…"
                   : error
-                    ? "Data request failed"
+                    ? "数据请求失败"
                     : saved?.saved
                       ? privacy
                         ? "••••"
                         : fmtMoney(saved.saved.estimate.mfe!, trade.currency)
-                      : "Load market data to calculate"}
+                      : "加载行情数据后才能计算"}
               </p>
             </div>
             <div>
-              <p className="text-xs text-muted-foreground">Trade replay</p>
-              <p className="text-sm">
-                {busy ? "Loading candles…" : "Available after candles load"}
-              </p>
+              <p className="text-xs text-muted-foreground">交易回放</p>
+              <p className="text-sm">{busy ? "正在加载 K 线…" : "加载 K 线后可用"}</p>
             </div>
           </div>
           {result && (
             <p role="status" className="text-sm text-muted-foreground">
-              No candles were returned for this instrument and trade period. Check the symbol,
-              dataset and plan coverage.
+              这个品种在交易期间没有返回 K 线。请检查代码、数据集和套餐覆盖范围。
             </p>
           )}
           <TradeChart trade={trade} executions={executions} />
@@ -385,36 +392,34 @@ export function HistoricalReplay({
   return (
     <Card className="journal-replay-enter">
       <CardHeader>
-        <CardTitle>Historical candles</CardTitle>
+        <CardTitle>历史 K 线</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
         <p className="text-xs text-muted-foreground">
           {history.provider} · {history.symbol} · {history.resolution} ·{" "}
-          {history.bars.length.toLocaleString()} candles · Retrieved{" "}
+          {history.bars.length.toLocaleString()} 根 K 线 · 获取于{" "}
           {new Date(history.fetchedAt).toLocaleString()}
         </p>
         {privacy ? (
-          <p className="text-sm text-muted-foreground">
-            Historical prices and excursion amounts are hidden in privacy mode.
-          </p>
+          <p className="text-sm text-muted-foreground">隐私模式下历史价格和波动金额已隐藏。</p>
         ) : (
           <>
             {history.estimate.priceBasisMismatch && (
               <p role="status" className="rounded-md border p-3 text-sm text-muted-foreground">
-                The market candles and recorded fill prices do not match. Replay shows market
-                prices; fill labels and MAE/MFE estimates are withheld. See the data limits below.
+                行情 K 线与记录的成交价不一致。回放显示的是行情价格，成交标签和 MAE/MFE
+                估算不予显示。详见下方的数据限制说明。
               </p>
             )}
             <ReplayChart history={history} nextFrame={frame} />
             <div
               className="flex flex-wrap items-center gap-2 rounded-lg border bg-muted/30 p-2"
               role="group"
-              aria-label="Candle replay controls"
+              aria-label={"K 线回放控制"}
             >
               <Button
                 variant="outline"
                 size="icon"
-                aria-label="Restart replay"
+                aria-label={"重新回放"}
                 onClick={() => {
                   setPlaying(false);
                   setCount(1);
@@ -425,7 +430,7 @@ export function HistoricalReplay({
               <Button
                 variant="outline"
                 size="icon"
-                aria-label="Previous candle"
+                aria-label={"上一根 K 线"}
                 disabled={count <= 1}
                 onClick={() => {
                   setPlaying(false);
@@ -443,12 +448,12 @@ export function HistoricalReplay({
                 }}
               >
                 {playing ? <Pause /> : <Play />}
-                {playing ? "Pause" : "Play"}
+                {playing ? "暂停" : "播放"}
               </Button>
               <Button
                 variant="outline"
                 size="icon"
-                aria-label="Next candle"
+                aria-label={"下一根 K 线"}
                 disabled={complete}
                 onClick={() => {
                   setPlaying(false);
@@ -460,7 +465,7 @@ export function HistoricalReplay({
               <Button
                 variant="outline"
                 size="icon"
-                aria-label="Show all candles"
+                aria-label={"显示全部 K 线"}
                 disabled={complete}
                 onClick={() => {
                   setPlaying(false);
@@ -473,7 +478,7 @@ export function HistoricalReplay({
                 {count.toLocaleString()} / {history.bars.length.toLocaleString()}
               </span>
               <OptionSelect
-                aria-label="Replay speed"
+                aria-label={"回放速度"}
                 className="ml-auto w-20"
                 value={speed}
                 onValueChange={setSpeed}
@@ -484,7 +489,7 @@ export function HistoricalReplay({
               </OptionSelect>
             </div>
             <input
-              aria-label="Replay position"
+              aria-label={"回放位置"}
               type="range"
               min={1}
               max={history.bars.length}
@@ -496,40 +501,39 @@ export function HistoricalReplay({
               }}
             />
             <p className="text-xs text-muted-foreground">
-              {count} / {history.bars.length} candles · Through{" "}
-              {new Date(frame.through).toISOString()} (UTC). Candles are revealed at bar close; this
-              is not a tick-by-tick simulation.
+              {count} / {history.bars.length} 根 K 线 · 截至 {new Date(frame.through).toISOString()}{" "}
+              （UTC）。K 线在收盘时显示，这不是逐笔模拟。
             </p>
           </>
         )}
         <div className="grid grid-cols-2 gap-3 rounded-lg border p-3">
           <div>
-            <p className="text-xs text-muted-foreground">Estimated MAE · adverse</p>
+            <p className="text-xs text-muted-foreground">估算 MAE · 不利</p>
             <p className="font-medium">
               {privacy
                 ? "••••"
                 : !complete
-                  ? "Hidden during replay"
+                  ? "回放时隐藏"
                   : history.estimate.mae === null
-                    ? "Unavailable"
+                    ? "不可用"
                     : fmtMoney(history.estimate.mae, trade.currency).replace(/^\+/, "")}
             </p>
           </div>
           <div>
-            <p className="text-xs text-muted-foreground">Estimated MFE · favorable</p>
+            <p className="text-xs text-muted-foreground">估算 MFE · 有利</p>
             <p className="font-medium">
               {privacy
                 ? "••••"
                 : !complete
-                  ? "Hidden during replay"
+                  ? "回放时隐藏"
                   : history.estimate.mfe === null
-                    ? "Unavailable"
+                    ? "不可用"
                     : fmtMoney(history.estimate.mfe, trade.currency).replace(/^\+/, "")}
             </p>
           </div>
         </div>
         <details className="text-xs text-muted-foreground" open>
-          <summary className="cursor-pointer">Data coverage & estimate limits</summary>
+          <summary className="cursor-pointer">数据覆盖与估算限制</summary>
           <ul className="mt-2 list-disc space-y-1 pl-4">
             {[...history.warnings, ...history.estimate.warnings].map((warning) => (
               <li key={warning}>{warning}</li>
@@ -570,7 +574,7 @@ function ReplayChart({
       const type = indicatorType;
       registerNativeIndicator({
         type,
-        title: "Recorded fills",
+        title: "已记录成交",
         paneHint: "price",
         overlay: true,
         inputsSchema: () => [],
@@ -633,7 +637,7 @@ function ReplayChart({
             await instance.setMarket({ data: frame.current.bars });
           } while (!disposed && frame.current !== latest.current);
         } catch {
-          if (!disposed) setError("The replay chart could not be updated.");
+          if (!disposed) setError("无法更新回放图表。");
         } finally {
           updating = false;
         }
@@ -653,7 +657,7 @@ function ReplayChart({
       await instance.ready();
       if (!disposed) setReady(true);
     })().catch(() => {
-      if (!disposed) setError("The historical chart could not be rendered.");
+      if (!disposed) setError("无法绘制历史图表。");
     });
     return () => {
       disposed = true;
@@ -679,7 +683,7 @@ function ReplayChart({
             className="absolute inset-0 flex items-center justify-center bg-muted/20 text-sm text-muted-foreground"
             role="status"
           >
-            Preparing candle replay…
+            正在准备 K 线回放…
           </div>
         )}
         <div ref={host} className={`h-full ${ready ? "journal-replay-reveal" : "invisible"}`} />

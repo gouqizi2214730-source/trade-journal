@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createDictationSession, type SpeechRecognizer } from "../src/lib/dictation";
+import { createDictationSession, type SpeechRecognizer } from "@/lib/dictation";
 
 const setup = () => {
   const recognizer: SpeechRecognizer = {

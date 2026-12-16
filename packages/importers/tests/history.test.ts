@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildRoundTrips, type Execution } from "@luxalgo/journal-core";
+import { buildRoundTrips, type Execution } from "@fupanbook/core";
 import { FORMATS, detectFormat, parseAuto } from "../src/detect";
 import { parseHistory, pnlBasisFor } from "../src/formats/history";
 import { importTradeHistory } from "../src/history/import";

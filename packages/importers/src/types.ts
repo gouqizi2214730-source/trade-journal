@@ -1,4 +1,4 @@
-import type { AssetClass, ImportMetadata, TradeDirection } from "@luxalgo/journal-core";
+import type { AssetClass, ImportMetadata, TradeDirection } from "@fupanbook/core";
 
 /** An execution as parsed from a file — the app assigns id/accountId/source on insert. */
 export interface ImportedExecution {
@@ -7,6 +7,12 @@ export interface ImportedExecution {
   quantity: number;
   price: number;
   fee: number;
+  commission?: number;
+  swap?: number;
+  externalId?: string;
+  positionId?: string;
+  positionEffect?: "open" | "close" | "inout";
+  multiplier?: number;
   executedAt: string;
   /** Previous parser timestamp, only for detecting an unsafe reimport after a parsing fix. */
   legacyExecutedAt?: string;

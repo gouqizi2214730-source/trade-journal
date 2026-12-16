@@ -23,21 +23,19 @@ export function RuleChecklist({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Strategy rule review</CardTitle>
+        <CardTitle>策略规则复盘</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
         {data?.name ? (
           <>
             <p className="text-sm font-medium">{data.name}</p>
             <p className="text-xs text-muted-foreground">
-              {evaluated.length
-                ? `${Math.round((followed / evaluated.length) * 100)}% followed · `
-                : ""}
-              {evaluated.length}/{data.rules.length} rules assessed
+              {evaluated.length ? `遵守 ${Math.round((followed / evaluated.length) * 100)}% ·` : ""}
+              {evaluated.length}/{data.rules.length} 条规则已评估
             </p>
             {data.rules.length === 0 && (
               <p className="text-xs text-muted-foreground">
-                Add rules to this playbook to review adherence.
+                给这个策略添加规则后即可复盘执行情况。
               </p>
             )}
             {data.rules.map((r) => (
@@ -63,16 +61,16 @@ export function RuleChecklist({
                     }
                   }}
                 >
-                  <option value="unreviewed">Not assessed</option>
-                  <option value="true">Followed</option>
-                  <option value="false">Broken</option>
+                  <option value="unreviewed">未评估</option>
+                  <option value="true">已遵守</option>
+                  <option value="false">已违反</option>
                 </OptionSelect>
               </label>
             ))}
           </>
         ) : (
           <p className="text-xs text-muted-foreground">
-            Assign a playbook to check its rules for this trade.
+            给这笔交易指定一个策略，即可检查它的规则。
           </p>
         )}
         {(error || failure) && (

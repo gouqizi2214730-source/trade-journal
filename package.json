@@ -1,21 +1,28 @@
 {
-  "name": "trade-journal-monorepo",
+  "name": "fupanbook",
+  "version": "2.0.0",
   "private": true,
-  "description": "The open-source trade journal. Broker sync, deep analytics, daily journaling, and AI-native reflection. Self-hosted, free forever.",
+  "description": "复盘本（FupanBook）— 本地优先的交易复盘与券商同步桌面应用，支持 Exness、Bybit、长桥及多券商同步、行情回放与入场位置自动标注。",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/LuxAlgo/trade-journal.git"
+    "url": "git+https://github.com/gouqizi2214730-source/trade-journal.git"
   },
   "engines": {
     "node": ">=22"
   },
   "packageManager": "pnpm@11.0.8",
   "scripts": {
-    "dev": "pnpm --filter web dev",
-    "build": "pnpm --filter web build",
-    "start": "pnpm --filter web start",
+    "dev": "pnpm --parallel --filter @fupanbook/server --filter @fupanbook/web dev",
+    "dev:server": "pnpm --filter @fupanbook/server dev",
+    "dev:web": "pnpm --filter @fupanbook/web dev",
+    "build": "pnpm build:packages && pnpm build:server && pnpm build:web",
+    "build:packages": "pnpm -r --filter \"./packages/*\" build",
+    "build:server": "pnpm --filter @fupanbook/server build",
+    "build:web": "pnpm --filter @fupanbook/web build",
+    "start": "pnpm --filter @fupanbook/server start",
     "preview": "pnpm build && pnpm start",
+    "desktop:stage": "node apps/desktop/scripts/stage.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "pnpm -r --parallel typecheck",
@@ -26,7 +33,8 @@
     "jsdom": "^26.1.0",
     "prettier": "^3.6.0",
     "tsup": "^8.5.1",
+    "tsx": "^4.23.16",
     "typescript": "^5.9.0",
-    "vitest": "^3.2.0"
+    "vitest": "^3.2.7"
   }
 }

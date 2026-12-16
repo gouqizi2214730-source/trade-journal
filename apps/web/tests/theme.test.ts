@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { runInNewContext } from "node:vm";
-import { THEME_INIT_SCRIPT, THEME_KEY, themePreference } from "../src/lib/theme";
+import { THEME_INIT_SCRIPT, THEME_KEY, themePreference } from "@/lib/theme";
 
 describe("journal appearance", () => {
   it("defaults to dark and accepts only explicit light or dark choices", () => {

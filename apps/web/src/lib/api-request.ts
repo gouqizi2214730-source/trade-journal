@@ -14,7 +14,14 @@ export function acquireJson<T>(url: string): { promise: Promise<T>; release: () 
     const next: PendingRequest = { controller, users: 0, promise: Promise.resolve() };
     next.promise = fetch(url, { signal: controller.signal, cache: "no-store" })
       .then(async (response) => {
-        const body = await response.json();
+        if (
+          response.status === 401 &&
+          typeof window !== "undefined" &&
+          window.location.pathname !== "/login"
+        ) {
+          window.location.assign("/login");
+        }
+        const body = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(body.error ?? `Request failed (${response.status})`);
         return body;
       })

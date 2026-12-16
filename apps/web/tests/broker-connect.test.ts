@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { act, createElement, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { listBrokers } from "@luxalgo/broker-sdk";
+import { listBrokers } from "../../server/node_modules/@luxalgo/broker-sdk";
 
 const state = vi.hoisted(() => ({
   post: vi.fn(),
@@ -10,7 +10,13 @@ const state = vi.hoisted(() => ({
   zone: "America/New_York",
   settingsError: null as string | null,
 }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: state.push }) }));
+vi.mock("@/lib/router", () => ({
+  useRouter: () => ({ push: state.push }),
+  usePathname: () => "/",
+  useSearchParams: () => new URLSearchParams(),
+  Link: ({ children, href, to, ...rest }: any) =>
+    createElement("a", { href: href ?? to, ...rest }, children),
+}));
 vi.mock("@/components/filter-bar", () => ({ FilterBar: () => null }));
 vi.mock("@/lib/use-api", () => ({
   postJson: (...args: unknown[]) => state.post(...args),
@@ -55,7 +61,7 @@ vi.mock("@/components/ui/tabs", () => ({
   TabsContent: ({ value, children }: { value: string; children: ReactNode }) =>
     value === "sync" ? children : null,
 }));
-const { default: ImportPage } = await import("../src/app/import/page");
+const { default: ImportPage } = await import("@/pages/import/page");
 const brokers = listBrokers();
 let container: HTMLDivElement;
 let root: Root;
@@ -99,9 +105,7 @@ const fill = async (broker: (typeof brokers)[number]) =>
     }
   });
 const connectButton = () =>
-  [...container.querySelectorAll("button")].find(
-    (button) => button.textContent === "Connect & sync",
-  )!;
+  [...container.querySelectorAll("button")].find((button) => button.textContent === "连接并同步")!;
 
 it("exposes exactly the 22 public brokers including the six added integrations", () => {
   expect(brokers).toHaveLength(22);
@@ -151,7 +155,7 @@ it.each(brokers)(
 it("shows the effective IBKR timezone, reports skipped fills and surfaces connection failures", async () => {
   await choose("ibkr-flex");
   await fill(brokers.find((broker) => broker.id === "ibkr-flex")!);
-  expect(container.textContent).toContain("Statement timezone: America/New_York");
+  expect(container.textContent).toContain("对账单时区：America/New_York");
   state.post.mockRejectedValueOnce(new Error("IBKR rejected test credentials"));
   await act(async () => connectButton().click());
   expect(container.textContent).toContain("IBKR rejected test credentials");
@@ -161,13 +165,13 @@ it("shows the effective IBKR timezone, reports skipped fills and surfaces connec
     sync: { skipped: 2, skippedReasons: ["Ambiguous daylight-saving times"] },
   });
   await act(async () => connectButton().click());
-  expect(alert).toHaveBeenCalledWith(expect.stringContaining("2 broker record(s) were skipped"));
+  expect(alert).toHaveBeenCalledWith(expect.stringContaining("跳过了 2 条券商记录"));
   expect(state.push).toHaveBeenCalledWith("/?accounts=corrected");
 });
 it("blocks IBKR connection when its effective timezone cannot be loaded", async () => {
   state.settingsError = "Unavailable";
   await choose("ibkr-flex");
   await fill(brokers.find((broker) => broker.id === "ibkr-flex")!);
-  expect(container.textContent).toContain("Could not load the import timezone");
+  expect(container.textContent).toContain("无法加载导入时区");
   expect(connectButton().disabled).toBe(true);
 });

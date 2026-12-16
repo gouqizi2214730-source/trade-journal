@@ -150,7 +150,7 @@ export function DashboardLayout({ widgets }: { widgets: Widget[] }) {
           const next = { current: normalizeArrangement(null, ids), layouts: {} };
           stateRef.current = next;
           setState(next);
-          setError("Saved dashboard preferences could not be read. All cards are shown.");
+          setError("无法读取已保存的仪表盘偏好，已显示全部卡片。");
         }
         setReady(true);
       });
@@ -178,7 +178,7 @@ export function DashboardLayout({ widgets }: { widgets: Widget[] }) {
       return true;
     } catch {
       setFeedback("");
-      setError("Your layout changed, but could not be saved in this browser.");
+      setError("布局已更改，但无法保存在此浏览器中。");
       return false;
     }
   }
@@ -282,8 +282,7 @@ export function DashboardLayout({ widgets }: { widgets: Widget[] }) {
     );
   }
 
-  if (!ready)
-    return <div className="p-4 text-sm text-muted-foreground">Loading dashboard layout…</div>;
+  if (!ready) return <div className="p-4 text-sm text-muted-foreground">正在加载仪表盘布局…</div>;
 
   return (
     <div className="space-y-3 p-4">
@@ -316,7 +315,7 @@ export function DashboardLayout({ widgets }: { widgets: Widget[] }) {
             }
           />
           <span className="text-xs text-muted-foreground">
-            {visible.length} of {widgets.length} cards
+            {visible.length} / {widgets.length} 张卡片
           </span>
           <span role="status" className="sr-only">
             {feedback}
@@ -353,10 +352,10 @@ export function DashboardLayout({ widgets }: { widgets: Widget[] }) {
       {hiddenCount > 0 && (
         <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-card px-3 py-2 text-sm">
           <span>
-            {hiddenCount} {hiddenCount === 1 ? "card is" : "cards are"} hidden in this layout.
+            {hiddenCount} {hiddenCount === 1 ? "张卡片" : "张卡片"} 在此布局中被隐藏。
           </span>
           <Button type="button" size="sm" variant="outline" onClick={showAll}>
-            Show all cards
+            显示全部卡片
           </Button>
         </div>
       )}
@@ -367,7 +366,7 @@ export function DashboardLayout({ widgets }: { widgets: Widget[] }) {
       )}
       {visible.length === 0 && (
         <p className="py-8 text-center text-sm text-muted-foreground">
-          All cards are hidden. Choose Show all cards to restore them.
+          所有卡片都已隐藏，选择「显示全部卡片」即可恢复。
         </p>
       )}
       <DndContext
@@ -481,8 +480,8 @@ function SortableCard({
           variant="ghost"
           {...attributes}
           {...listeners}
-          aria-label={`Rearrange ${widget.label}`}
-          title={`Drag to rearrange ${widget.label}`}
+          aria-label={`调整 ${widget.label} 的位置`}
+          title={`拖动调整 ${widget.label} 的位置`}
           className="absolute left-1.5 top-3 z-[1] h-6 w-5 touch-none cursor-grab text-muted-foreground/60 hover:text-foreground active:cursor-grabbing"
         >
           <GripVertical className="h-3.5 w-3.5" />

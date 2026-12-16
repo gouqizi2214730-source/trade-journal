@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import ReactMarkdown from "react-markdown";
-import { formatInlineSelection, remarkRepairSpacedEmphasis } from "../src/lib/note-formatting";
+import {
+  formatInlineSelection,
+  remarkRepairSpacedEmphasis,
+} from "@fupanbook/shared/note-formatting";
 
 const render = (text: string) =>
   renderToStaticMarkup(

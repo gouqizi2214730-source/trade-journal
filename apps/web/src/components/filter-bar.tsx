@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useRef, useState } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { dayKeyOf, FILTER_KEYS, readFilters, type AnalysisFilters } from "@luxalgo/journal-core";
+import { usePathname, useRouter, useSearchParams } from "@/lib/router";
+import { dayKeyOf, FILTER_KEYS, readFilters, type AnalysisFilters } from "@fupanbook/core";
 import { useApi } from "@/lib/use-api";
 import { Button } from "@/components/ui/button";
 import {
@@ -85,21 +85,21 @@ export function FilterBar({ title, actions }: { title: string; actions?: React.R
                     router.replace(`${pathname}?${next}`);
                   }}
                 >
-                  {range === "all" ? "All" : range.toUpperCase()}
+                  {range === "all" ? "全部" : range.toUpperCase()}
                 </Button>
               ))}
             </div>
             <Button
               variant="outline"
               size="sm"
-              title="Filter by dates, symbols, strategy, outcome, and more. All selected conditions must match."
+              title={"按日期、代码、策略、结果等筛选。所选条件必须同时满足。"}
               onClick={() => {
                 setDraft(filters.values);
                 setOpen(true);
               }}
             >
               <SlidersHorizontal className="h-3.5 w-3.5" />
-              Filters{count > 0 ? ` · ${count}` : ""}
+              筛选{count > 0 ? ` · ${count}` : ""}
             </Button>
           </>
         )}
@@ -119,11 +119,11 @@ export function FilterBar({ title, actions }: { title: string; actions?: React.R
         >
           <DialogHeader className="journal-filter-heading">
             <DialogTitle ref={filterTitle} tabIndex={-1} className="outline-none">
-              Filter your journal
+              筛选你的日志
             </DialogTitle>
             <DialogDescription className="journal-filter-description">
-              Times use {filters.timeZone}. Dates use the closing day, or opening day for open
-              trades. All selected conditions must match.
+              时间使用 {filters.timeZone}
+              。日期按平仓日计算，持仓中的交易按开仓日。所选条件必须同时满足。
             </DialogDescription>
           </DialogHeader>
           <div className="journal-filter-body">
@@ -135,10 +135,10 @@ export function FilterBar({ title, actions }: { title: string; actions?: React.R
               className="text-muted-foreground hover:text-foreground"
               onClick={() => setDraft({})}
             >
-              Clear filters
+              清除筛选
             </Button>
             <Button className="min-w-28" onClick={apply}>
-              Apply filters
+              应用筛选
             </Button>
           </div>
         </DialogContent>

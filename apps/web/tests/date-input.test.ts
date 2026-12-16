@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDateInput, parseDateInput } from "../src/lib/date-input";
+import { formatDateInput, parseDateInput } from "@fupanbook/shared/date-input";
 
 describe("date-only picker values", () => {
   it("round trips dates without converting through UTC", () => {

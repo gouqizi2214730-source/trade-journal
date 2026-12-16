@@ -1,7 +1,7 @@
 import { headerKey, parseCsv } from "../csv";
 import { parseTimestamp } from "../dates";
 import { parseMoney, parseQuantity } from "../numbers";
-import type { AssetClass } from "@luxalgo/journal-core";
+import type { AssetClass } from "@fupanbook/core";
 import type { ImportFormat, ImportedExecution, ParsedImport } from "../types";
 
 const ASSET_MAP: Record<string, AssetClass> = {

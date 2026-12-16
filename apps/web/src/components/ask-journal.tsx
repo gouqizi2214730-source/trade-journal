@@ -9,13 +9,9 @@ import { postJson } from "@/lib/use-api";
 import { AiNotice } from "./ai-notice";
 import { useFilters } from "./filter-bar";
 import { useAiRequest, type AiScope } from "@/lib/use-ai-request";
-import type { AnalysisFilters } from "@luxalgo/journal-core";
+import type { AnalysisFilters } from "@fupanbook/core";
 
-const SUGGESTIONS = [
-  "What's my most expensive mistake?",
-  "Which weekday should I stop trading?",
-  "Am I better at longs or shorts?",
-];
+const SUGGESTIONS = ["我最贵的错误是什么？", "我应该在星期几停止交易？", "我做多还是做空更擅长？"];
 
 /** Natural-language questions against your own aggregates — BYO AI provider key. */
 export function AskJournal() {
@@ -48,11 +44,11 @@ function ScopedAskJournal({ filters, timeZone }: { filters: AnalysisFilters; tim
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Ask your journal</CardTitle>
+        <CardTitle>问问日志</CardTitle>
       </CardHeader>
       <CardContent className="space-y-2">
         <p className="text-xs text-muted-foreground">
-          Uses the selected accounts and journal filters. Changing filters clears the answer.
+          使用当前选择的账户和日志筛选条件。修改筛选会清除回答。
         </p>
         <form
           className="flex gap-2"
@@ -62,14 +58,14 @@ function ScopedAskJournal({ filters, timeZone }: { filters: AnalysisFilters; tim
           }}
         >
           <Input
-            aria-label="Ask your journal a question"
+            aria-label={"向你的日志提一个问题"}
             value={question}
             onChange={(event) => setQuestion(event.target.value)}
-            placeholder="Why do my Monday shorts keep failing?"
+            placeholder={"为什么我周一做空总是亏？"}
           />
           <Button type="submit" disabled={busy || !question.trim()}>
             <Sparkles />
-            {busy ? "Thinking…" : "Ask"}
+            {busy ? "思考中…" : "提问"}
           </Button>
         </form>
         <div className="flex flex-wrap gap-1.5">

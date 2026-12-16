@@ -8,13 +8,17 @@ dist/
 out/
 *.tsbuildinfo
 next-env.d.ts
+apps/desktop/resources-stage/
 
-# local data (the journal database lives here by default)
+# local data (the FupanBook database lives here by default)
 data/
 *.db
 *.db-journal
 *.db-wal
 *.db-shm
+*.db.tmp
+*.db.gz
+.secret
 
 # env
 .env

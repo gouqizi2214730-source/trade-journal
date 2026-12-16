@@ -1,0 +1,95 @@
+{
+  "name": "fupanbook-desktop",
+  "productName": "FupanBook",
+  "version": "2.0.0",
+  "description": "复盘本（FupanBook）— 本地优先交易复盘桌面客户端",
+  "author": "gouqizi2214730-source",
+  "license": "MIT",
+  "private": true,
+  "main": "src/main.js",
+  "scripts": {
+    "stage": "node scripts/stage.mjs",
+    "start": "electron .",
+    "dist": "electron-builder --win --x64 --publish never",
+    "release": "electron-builder --win --x64 --publish always"
+  },
+  "dependencies": {
+    "better-sqlite3": "12.11.1",
+    "electron-updater": "6.6.2"
+  },
+  "devDependencies": {
+    "electron": "37.2.0",
+    "electron-builder": "26.0.12"
+  },
+  "build": {
+    "appId": "io.github.gouqizi2214730.fupanbook",
+    "productName": "FupanBook",
+    "copyright": "MIT — 复盘本 (FupanBook)",
+    "artifactName": "FupanBook-Setup-${version}.${ext}",
+    "npmRebuild": true,
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "package.json",
+      "build/icon.png",
+      "!dist",
+      "!resources-stage"
+    ],
+    "asar": true,
+    "asarUnpack": [
+      "**/node_modules/better-sqlite3/**",
+      "**/node_modules/bindings/**",
+      "**/node_modules/file-uri-to-path/**"
+    ],
+    "extraResources": [
+      {
+        "from": "resources-stage/server",
+        "to": "server",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "resources-stage/web",
+        "to": "web",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "复盘本",
+      "uninstallDisplayName": "复盘本 ${version}",
+      "deleteAppDataOnUninstall": false,
+      "language": "2052"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "gouqizi2214730-source",
+        "repo": "trade-journal",
+        "releaseType": "release"
+      }
+    ],
+    "compression": "maximum"
+  }
+}

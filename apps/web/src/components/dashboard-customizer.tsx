@@ -45,22 +45,22 @@ interface DashboardCustomizerProps {
 
 // Decorative only: a new card remains available even without a dedicated icon.
 const cardIcons: Record<string, LucideIcon> = {
-  "Net P&L": Wallet,
-  "Trade win %": Percent,
-  "Profit factor": Scale,
-  "Day win %": CalendarCheck,
-  "Avg win / loss": ArrowUpDown,
-  "Edge Score": Gauge,
-  "Cumulative P&L": ChartLine,
-  "Daily P&L": ChartColumn,
+  净盈亏: Wallet,
+  交易胜率: Percent,
+  盈利因子: Scale,
+  交易日胜率: CalendarCheck,
+  "平均盈利 / 亏损": ArrowUpDown,
+  "优势评分（Edge Score）": Gauge,
+  累计盈亏: ChartLine,
+  每日盈亏: ChartColumn,
   Calendar: CalendarDays,
   Activity,
-  "Max drawdown": TrendingDown,
+  最大回撤: TrendingDown,
   Streaks: Flame,
-  "Expectancy / trade": Target,
-  "Avg duration": Timer,
-  "Best / worst day": CalendarCheck,
-  "Trade time performance": Clock3,
+  每笔期望值: Target,
+  平均持仓时长: Timer,
+  "最佳 / 最差交易日": CalendarCheck,
+  按时段的交易表现: Clock3,
 };
 
 export function DashboardCustomizer(props: DashboardCustomizerProps) {
@@ -69,7 +69,7 @@ export function DashboardCustomizer(props: DashboardCustomizerProps) {
       <Popover.Trigger asChild>
         <Button type="button" variant="outline" size="sm" className="dashboard-customize-trigger">
           <Settings2 />
-          Customize
+          自定义
           <ChevronDown className="dashboard-customize-chevron" />
         </Button>
       </Popover.Trigger>
@@ -145,15 +145,13 @@ const CustomizerPanel = forwardRef<HTMLDivElement, DashboardCustomizerProps>(
         }}
       >
         <div className="dashboard-customize-heading">
-          <h2 id={titleId}>Dashboard cards</h2>
-          <span className="dashboard-customize-count">
-            {widgets.length - hidden.length} visible
-          </span>
+          <h2 id={titleId}>仪表盘卡片</h2>
+          <span className="dashboard-customize-count">{widgets.length - hidden.length} 个可见</span>
           <Popover.Close asChild>
             <button
               type="button"
               className="dashboard-customize-icon-button"
-              aria-label="Close customization"
+              aria-label={"关闭自定义"}
             >
               <X size={14} />
             </button>
@@ -164,8 +162,8 @@ const CustomizerPanel = forwardRef<HTMLDivElement, DashboardCustomizerProps>(
           <input
             ref={searchRef}
             type="text"
-            aria-label="Find dashboard cards"
-            placeholder="Find a card…"
+            aria-label={"查找仪表盘卡片"}
+            placeholder={"查找卡片…"}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             onKeyDown={(event) => {
@@ -179,7 +177,7 @@ const CustomizerPanel = forwardRef<HTMLDivElement, DashboardCustomizerProps>(
             <button
               type="button"
               className="dashboard-customize-icon-button"
-              aria-label="Clear card search"
+              aria-label={"清除卡片搜索"}
               onClick={() => {
                 setQuery("");
                 searchRef.current?.focus();
@@ -240,7 +238,7 @@ const CustomizerPanel = forwardRef<HTMLDivElement, DashboardCustomizerProps>(
                   type="button"
                   role="switch"
                   aria-checked={visible}
-                  aria-label={`Show ${widget.label}`}
+                  aria-label={`显示 ${widget.label}`}
                   data-card-toggle
                   className="dashboard-customize-option"
                   style={{ "--option-index": Math.min(index, 7) } as CSSProperties}
@@ -261,26 +259,26 @@ const CustomizerPanel = forwardRef<HTMLDivElement, DashboardCustomizerProps>(
             {matches.length === 0 && (
               <div className="dashboard-customize-empty">
                 <SearchX size={22} aria-hidden="true" />
-                <p>No matching cards</p>
+                <p>没有匹配的卡片</p>
                 <button type="button" onClick={() => setQuery("")}>
-                  Clear search
+                  清除搜索
                 </button>
               </div>
             )}
           </div>
         </div>
         <div className="dashboard-customize-footer">
-          <button type="button" onClick={onRestore} aria-label="Restore default layout">
+          <button type="button" onClick={onRestore} aria-label={"恢复默认布局"}>
             <RotateCcw size={13} aria-hidden="true" />
-            Reset layout
+            重置布局
           </button>
           <button type="button" onClick={onShowAll} disabled={hidden.length === 0}>
-            Show all cards
+            显示全部卡片
           </button>
         </div>
         <span role="status" className="sr-only">
-          {matches.length} {matches.length === 1 ? "card" : "cards"} found.{" "}
-          {widgets.length - hidden.length} of {widgets.length} visible.
+          {matches.length} {matches.length === 1 ? "张卡片" : "张卡片"} 已找到。{" "}
+          {widgets.length - hidden.length} / {widgets.length} 个可见。
         </span>
       </Popover.Content>
     );
