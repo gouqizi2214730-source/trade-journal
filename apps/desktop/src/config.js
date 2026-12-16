@@ -61,8 +61,10 @@ function backupDir() {
 }
 
 function resolveRuntimePaths() {
+  const serverWorker = path.join(__dirname, "server-worker.js");
   if (app.isPackaged) {
     return {
+      serverWorker,
       serverEntry: path.join(process.resourcesPath, "server", "index.cjs"),
       serverCwd: path.join(process.resourcesPath, "server"),
       webDir: path.join(process.resourcesPath, "web"),
@@ -74,11 +76,13 @@ function resolveRuntimePaths() {
   }
   const repoDir = path.resolve(__dirname, "../../..");
   const desktopNodeModules = path.resolve(__dirname, "../node_modules");
+  const serverNodeModules = path.resolve(repoDir, "apps", "server", "node_modules");
   return {
+    serverWorker,
     serverEntry: path.join(repoDir, "apps", "server", "dist", "index.cjs"),
     serverCwd: path.join(repoDir, "apps", "server"),
     webDir: path.join(repoDir, "apps", "web", "dist"),
-    nodePath: desktopNodeModules,
+    nodePath: [desktopNodeModules, serverNodeModules].join(path.delimiter),
   };
 }
 
